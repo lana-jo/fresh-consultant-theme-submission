@@ -1,0 +1,55 @@
+<?php
+/**
+ * Form pendaftaran singkat di sidebar detail pelatihan.
+ *
+ * @package fresh-consultant
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+?>
+<div class="fc-form-card" id="form-daftar">
+	<form id="fc-daftar-form" novalidate>
+		<?php wp_nonce_field( 'fc_ajax', 'nonce' ); ?>
+		<input type="text" name="fc_website" class="fc-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+		<div class="fc-field">
+			<label for="fc-nama"><?php esc_html_e( 'Nama Lengkap', 'fresh-consultant' ); ?> <span class="fc-req">*</span></label>
+			<input id="fc-nama" name="nama_lengkap" type="text" placeholder="<?php esc_attr_e( 'Masukkan nama lengkap Anda', 'fresh-consultant' ); ?>" required>
+			<p class="fc-field__error" hidden></p>
+		</div>
+
+		<div class="fc-field">
+			<label for="fc-perusahaan"><?php esc_html_e( 'Nama Perusahaan', 'fresh-consultant' ); ?> <span class="fc-req">*</span></label>
+			<input id="fc-perusahaan" name="nama_perusahaan" type="text" placeholder="<?php esc_attr_e( 'Masukkan nama perusahaan', 'fresh-consultant' ); ?>" required>
+			<p class="fc-field__error" hidden></p>
+		</div>
+
+		<div class="fc-field">
+			<label for="fc-email"><?php esc_html_e( 'Email', 'fresh-consultant' ); ?> <span class="fc-req">*</span></label>
+			<input id="fc-email" name="email" type="email" placeholder="<?php esc_attr_e( 'Masukkan email Anda', 'fresh-consultant' ); ?>" required>
+			<p class="fc-field__error" hidden></p>
+		</div>
+
+		<div class="fc-field">
+			<label for="fc-hp"><?php esc_html_e( 'No HP', 'fresh-consultant' ); ?> <span class="fc-req">*</span></label>
+			<input id="fc-hp" name="no_hp" type="tel" inputmode="tel" placeholder="<?php esc_attr_e( 'Masukkan nomor HP Anda', 'fresh-consultant' ); ?>" required>
+			<p class="fc-field__error" hidden></p>
+		</div>
+
+		<div class="fc-field">
+			<label for="fc-judul"><?php esc_html_e( 'Judul Pelatihan', 'fresh-consultant' ); ?> <span class="fc-req">*</span></label>
+			<input id="fc-judul" name="judul_pelatihan" type="text" value="<?php echo esc_attr( get_the_title() ); ?>" readonly>
+			<p class="fc-field__error" hidden></p>
+		</div>
+
+		<div class="fc-field">
+			<label for="fc-pesan"><?php esc_html_e( 'Pesan', 'fresh-consultant' ); ?> <span class="fc-req">*</span></label>
+			<textarea id="fc-pesan" name="pesan" rows="3" placeholder="<?php esc_attr_e( 'Tulis pesan Anda', 'fresh-consultant' ); ?>"></textarea>
+			<p class="fc-field__error" hidden></p>
+		</div>
+
+		<button type="submit" class="fc-btn fc-btn--primary fc-btn--block"><?php esc_html_e( 'Daftar Pelatihan Sekarang', 'fresh-consultant' ); ?></button>
+	</form>
+</div>
