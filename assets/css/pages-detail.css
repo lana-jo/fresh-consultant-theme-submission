@@ -1,0 +1,124 @@
+/* Halaman detail pelatihan */
+
+.fc-detail-hero {
+  padding: 48px 0;
+  background: #fff;
+}
+
+.fc-detail-hero__inner {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.fc-detail-hero__content h1 {
+  font-size: 34px;
+  font-weight: 800;
+}
+
+.fc-detail-hero__cert {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--fc-primary-soft);
+  color: var(--fc-primary);
+  font-size: 13.5px;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 10px 16px;
+}
+
+.fc-detail-hero__cert .fc-icon {
+  color: var(--fc-success);
+}
+
+.fc-detail-hero__media img {
+  border-radius: var(--fc-radius-lg);
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+}
+
+.fc-detail-meta {
+  background: var(--fc-bg);
+  border-top: 1px solid var(--fc-border);
+  border-bottom: 1px solid var(--fc-border);
+}
+
+.fc-detail-meta__row {
+  display: flex;
+  gap: 34px;
+  padding-top: 16px;
+  padding-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.fc-detail-meta__row span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--fc-ink);
+}
+
+.fc-detail-meta__row .fc-icon {
+  color: var(--fc-primary);
+}
+
+.fc-detail-layout {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 40px;
+  padding-top: 40px;
+  padding-bottom: 56px;
+}
+
+.fc-detail-block {
+  margin-bottom: 44px;
+  scroll-margin-top: 150px;
+}
+
+.fc-detail-block h2 {
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 18px;
+}
+
+.fc-prose p {
+  color: #374151;
+  text-align: justify;
+}
+
+.fc-table-wrap {
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius);
+  overflow: hidden;
+}
+
+.fc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+
+.fc-table thead {
+  background: var(--fc-navy);
+  color: #fff;
+}
+
+.fc-table th,
+.fc-table td {
+  padding: 14px 18px;
+  text-align: left;
+}
+
+.fc-table tbody tr:nth-child(even) {
+  background: #f8fafd;
+}
+
+.fc-detail-side {
+  position: sticky;
+  top: 150px;
+  align-self: start;
+}

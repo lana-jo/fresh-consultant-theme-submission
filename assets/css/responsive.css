@@ -1,0 +1,159 @@
+/* Responsif: tablet dan ponsel */
+
+@media (max-width: 1024px) {
+  .fc-grid,
+  .fc-post-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .fc-detail-layout {
+    grid-template-columns: 1.4fr 1fr;
+    gap: 28px;
+  }
+
+  .fc-detail-hero__inner {
+    grid-template-columns: 1.1fr 1fr;
+  }
+
+  .fc-wizard {
+    grid-template-columns: 280px 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .fc-header__inner {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .fc-nav {
+    order: 4;
+    width: 100%;
+    display: none;
+    border-top: 1px solid var(--fc-border);
+    padding: 12px 0;
+  }
+
+  .fc-nav.is-open {
+    display: block;
+  }
+
+  .fc-nav__list {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .fc-nav__list a {
+    display: block;
+    padding: 10px 4px;
+  }
+
+  .fc-nav-toggle {
+    display: inline-flex;
+  }
+
+  .fc-detail-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .fc-detail-side {
+    position: static;
+    order: -1;
+  }
+
+  .fc-wizard {
+    grid-template-columns: 1fr;
+  }
+
+  .fc-wizard__side {
+    text-align: center;
+  }
+
+  .fc-wizard__side img {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .fc-section {
+    padding: 40px 0;
+  }
+
+  .fc-section__title {
+    font-size: 24px;
+  }
+
+  .fc-hero {
+    min-height: 340px;
+  }
+
+  .fc-hero__title {
+    font-size: 28px;
+  }
+
+  .fc-grid,
+  .fc-post-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fc-filterbar__row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .fc-filterbar__chips {
+    gap: 8px;
+  }
+
+  .fc-chip select {
+    padding: 8px 34px 8px 14px;
+    font-size: 13px;
+  }
+
+  .fc-detail-hero__inner {
+    grid-template-columns: 1fr;
+  }
+
+  .fc-detail-hero__content h1 {
+    font-size: 26px;
+  }
+
+  .fc-detail-meta__row {
+    gap: 14px;
+  }
+
+  .fc-tabs {
+    top: 0;
+  }
+
+  .fc-detail-block {
+    scroll-margin-top: 90px;
+  }
+
+  .fc-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .fc-wizard__body {
+    padding: 28px 22px;
+  }
+
+  .fc-footer__grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .fc-footer__badges {
+    gap: 24px;
+  }
+
+  .fc-footer__bottom {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .fc-card {
+    flex-direction: row;
+  }
+}
