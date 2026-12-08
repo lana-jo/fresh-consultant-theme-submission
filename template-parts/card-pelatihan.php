@@ -17,8 +17,8 @@ $tanggal  = fresh_date_range( get_the_ID() );
 		<?php else : ?>
 			<img src="<?php echo esc_url( FRESH_URI . '/assets/img/thumb-pelatihan.jpg' ); ?>" alt="" loading="lazy">
 		<?php endif; ?>
-		<span class="fc-badge"><?php echo esc_html( $meta['metode'] ); ?></span>
 	</a>
+	<span class="fc-badge"><?php echo esc_html( $meta['metode'] ); ?></span>
 	<div class="fc-card__body">
 		<h3 class="fc-card__title">
 			<a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
