@@ -1,0 +1,120 @@
+/**
+ * Fresh Consultant: filter katalog dan pagination via AJAX.
+ */
+(function () {
+  'use strict';
+
+  var state = { pages: { s: 1, n: 1 }, loading: false };
+  var $ = FreshUI.$;
+  var $$ = FreshUI.$$;
+
+  function collectFilterData(pages) {
+    var form = $('#fc-filter-form');
+    var data = form ? new FormData(form) : new FormData();
+    data.append('action', 'fc_filter_pelatihan');
+    data.append('nonce', freshData.nonce);
+    data.append('page_s', pages.s);
+    data.append('page_n', pages.n);
+    return data;
+  }
+
+  function renderPagination(key, pages, current) {
+    var nav = $('[data-pagination="' + key + '"]');
+    if (!nav) {
+      return;
+    }
+    if (pages < 2) {
+      nav.innerHTML = '';
+      return;
+    }
+    var html = '';
+    if (current > 1) {
+      html += '<a class="fc-page" href="#" data-page="' + (current - 1) + '">&lsaquo;</a>';
+    }
+    for (var i = 1; i <= pages; i++) {
+      html +=
+        '<a class="fc-page' + (i === current ? ' is-active' : '') + '" href="#" data-page="' + i + '">' + i + '</a>';
+    }
+    if (current < pages) {
+      html += '<a class="fc-page" href="#" data-page="' + (current + 1) + '">&rsaquo;</a>';
+    }
+    nav.innerHTML = html;
+  }
+
+  function loadResults(pages, scrollTarget) {
+    if (state.loading) {
+      return;
+    }
+    state.loading = true;
+    $$('.fc-grid').forEach(function (grid) {
+      grid.style.opacity = '0.5';
+    });
+
+    fetch(freshData.ajaxUrl, { method: 'POST', body: collectFilterData(pages), credentials: 'same-origin' })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (result) {
+        if (!result || !result.success) {
+          throw new Error('failed');
+        }
+        ['s', 'n'].forEach(function (key) {
+          var grid = $('[data-grid="' + key + '"]');
+          if (grid) {
+            grid.innerHTML = result.data['html_' + key];
+            grid.style.opacity = '1';
+          }
+          state.pages[key] = result.data['page_' + key];
+          renderPagination(key, result.data['pages_' + key], result.data['page_' + key]);
+        });
+        if (scrollTarget) {
+          var section = $('[data-section="' + scrollTarget + '"]');
+          if (section) {
+            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      })
+      .catch(function () {
+        $$('.fc-grid').forEach(function (grid) {
+          grid.style.opacity = '1';
+        });
+        FreshUI.toast(freshData.i18n.error, 'error');
+      })
+      .finally(function () {
+        state.loading = false;
+      });
+  }
+
+  function initFilter() {
+    var form = $('#fc-filter-form');
+    if (!form) {
+      return;
+    }
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      loadResults({ s: 1, n: 1 }, null);
+    });
+
+    $$('.fc-chip select', form).forEach(function (select) {
+      select.addEventListener('change', function () {
+        loadResults({ s: 1, n: 1 }, null);
+      });
+    });
+
+    document.addEventListener('click', function (event) {
+      var link = event.target.closest('[data-pagination] .fc-page');
+      if (!link) {
+        return;
+      }
+      event.preventDefault();
+      var key = link.closest('[data-pagination]').getAttribute('data-pagination');
+      var page = parseInt(link.getAttribute('data-page'), 10);
+      var pages = { s: state.pages.s, n: state.pages.n };
+      pages[key] = page;
+      loadResults(pages, key);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', initFilter);
+})();
