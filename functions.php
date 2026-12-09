@@ -20,6 +20,7 @@ require_once FRESH_DIR . '/inc/metabox.php';
 require_once FRESH_DIR . '/inc/helpers.php';
 require_once FRESH_DIR . '/inc/render.php';
 require_once FRESH_DIR . '/inc/ajax.php';
+require_once FRESH_DIR . '/inc/disposable-email.php';
 require_once FRESH_DIR . '/inc/registration.php';
 
 /**
@@ -64,6 +65,7 @@ function fresh_enqueue_assets() {
 
 	$page_styles = array(
 		'fresh-pages-home'   => array( 'assets/css/pages-home.css', is_front_page() || is_post_type_archive( 'pelatihan' ) || is_404() ),
+		'fresh-pages-blog'   => array( 'assets/css/pages-blog.css', is_home() || is_search() || ( is_archive() && ! is_post_type_archive( 'pelatihan' ) ) ),
 		'fresh-pages-detail' => array( 'assets/css/pages-detail.css', is_singular( 'pelatihan' ) ),
 		'fresh-pages-wizard' => array( 'assets/css/pages-wizard.css', is_page( 'pendaftaran' ) ),
 	);
@@ -109,7 +111,7 @@ function fresh_enqueue_assets() {
 				'invalidEmail'   => __( 'Format email belum benar. Contoh: nama@perusahaan.com', 'fresh-consultant' ),
 				'invalidPhone'   => __( 'Nomor HP harus 9-16 digit angka.', 'fresh-consultant' ),
 				'invalidPeserta' => __( 'Jumlah peserta harus antara 1 dan 500.', 'fresh-consultant' ),
-				'invalidName'    => __( 'Nama hanya boleh berisi huruf.', 'fresh-consultant' ),
+				'invalidName'    => __( 'Nama hanya boleh berisi huruf, titik, apostrof, dan tanda hubung.', 'fresh-consultant' ),
 				'disposableEmail' => __( 'Email sementara tidak dapat digunakan. Gunakan email aktif Anda.', 'fresh-consultant' ),
 				'checkStep'      => __( 'Periksa kembali data pada langkah ini.', 'fresh-consultant' ),
 				'checkForm'      => __( 'Periksa kembali data yang belum lengkap.', 'fresh-consultant' ),
@@ -135,7 +137,7 @@ function fresh_enqueue_assets() {
 				'summaryPhone'      => __( 'No HP', 'fresh-consultant' ),
 			),
 			'homeUrl' => home_url( '/' ),
-			'disposableTokens' => array_values( array_filter( array_unique( array_values( fresh_disposable_email_rules() ) ) ) ),
+			'disposableTokens' => array_values( array_filter( array_unique( fresh_disposable_email_rules() ) ) ),
 		)
 	);
 }
