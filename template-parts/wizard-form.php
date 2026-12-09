@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$prefill = isset( $_GET['pelatihan'] ) ? sanitize_text_field( wp_unslash( $_GET['pelatihan'] ) ) : '';
+$prefill = isset( $_GET['fc_daftar'] ) ? sanitize_text_field( wp_unslash( $_GET['fc_daftar'] ) ) : '';
 ?>
 <form id="fc-wizard-form" novalidate>
 	<?php wp_nonce_field( 'fc_ajax', 'nonce' ); ?>

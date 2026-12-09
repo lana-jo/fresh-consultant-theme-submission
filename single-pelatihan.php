@@ -27,7 +27,7 @@ $related = new WP_Query( array(
 					<?php esc_html_e( 'Termasuk Sertifikat Kompetensi KEMNAKER RI (Lulus Ujian Evaluasi)', 'fresh-consultant' ); ?>
 				</p>
 			<?php endif; ?>
-			<a class="fc-btn fc-btn--primary" href="<?php echo esc_url( add_query_arg( 'pelatihan', get_the_title(), home_url( '/pendaftaran/' ) ) ); ?>"><?php esc_html_e( 'Daftar Pelatihan Sekarang', 'fresh-consultant' ); ?></a>
+			<a class="fc-btn fc-btn--primary" href="<?php echo esc_url( add_query_arg( 'fc_daftar', get_the_title(), home_url( '/pendaftaran/' ) ) ); ?>"><?php esc_html_e( 'Daftar Pelatihan Sekarang', 'fresh-consultant' ); ?></a>
 		</div>
 		<div class="fc-detail-hero__media">
 			<?php if ( has_post_thumbnail() ) : ?>

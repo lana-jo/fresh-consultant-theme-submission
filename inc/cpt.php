@@ -21,7 +21,6 @@ function fresh_register_post_types() {
 		'public'       => true,
 		'has_archive'  => true,
 		'rewrite'      => array( 'slug' => 'pelatihan' ),
-		'query_var'    => false,
 		'menu_icon'    => 'dashicons-welcome-learn-more',
 		'menu_position'=> 20,
 		'supports'     => array( 'title', 'editor', 'thumbnail', 'excerpt' ),

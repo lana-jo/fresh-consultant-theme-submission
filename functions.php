@@ -63,7 +63,7 @@ function fresh_enqueue_assets() {
 	}
 
 	$page_styles = array(
-		'fresh-pages-home'   => array( 'assets/css/pages-home.css', is_front_page() || is_post_type_archive( 'pelatihan' ) ),
+		'fresh-pages-home'   => array( 'assets/css/pages-home.css', is_front_page() || is_post_type_archive( 'pelatihan' ) || is_404() ),
 		'fresh-pages-detail' => array( 'assets/css/pages-detail.css', is_singular( 'pelatihan' ) ),
 		'fresh-pages-wizard' => array( 'assets/css/pages-wizard.css', is_page( 'pendaftaran' ) ),
 	);
