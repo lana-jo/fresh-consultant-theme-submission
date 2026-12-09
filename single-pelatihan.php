@@ -20,14 +20,14 @@ $related = new WP_Query( array(
 <section class="fc-detail-hero">
 	<div class="fc-container fc-detail-hero__inner">
 		<div class="fc-detail-hero__content">
-			<h1><?php the_title(); ?></h1>
+			<h1><?php echo esc_html( get_the_title() ); ?></h1>
 			<?php if ( $meta['sertifikasi'] ) : ?>
 				<p class="fc-detail-hero__cert">
 					<?php echo fresh_icon( 'check' ); ?>
 					<?php esc_html_e( 'Termasuk Sertifikat Kompetensi KEMNAKER RI (Lulus Ujian Evaluasi)', 'fresh-consultant' ); ?>
 				</p>
 			<?php endif; ?>
-			<a class="fc-btn fc-btn--primary" href="#form-daftar"><?php esc_html_e( 'Daftar Pelatihan Sekarang', 'fresh-consultant' ); ?></a>
+			<a class="fc-btn fc-btn--primary" href="<?php echo esc_url( add_query_arg( 'pelatihan', get_the_title(), home_url( '/pendaftaran/' ) ) ); ?>"><?php esc_html_e( 'Daftar Pelatihan Sekarang', 'fresh-consultant' ); ?></a>
 		</div>
 		<div class="fc-detail-hero__media">
 			<?php if ( has_post_thumbnail() ) : ?>
@@ -45,7 +45,7 @@ $related = new WP_Query( array(
 		<?php if ( $tanggal ) : ?>
 			<span><?php echo fresh_icon( 'calendar' ); ?> <?php echo esc_html( $tanggal ); ?></span>
 		<?php endif; ?>
-		<span><?php echo fresh_icon( 'pin' ); ?> <?php echo esc_html( $meta['metode'] ); ?></span>
+		<span><?php echo fresh_icon( 'monitor' ); ?> <?php echo esc_html( $meta['metode'] ); ?></span>
 		<?php if ( $meta['lokasi'] ) : ?>
 			<span><?php echo fresh_icon( 'pin' ); ?> <?php echo esc_html( $meta['lokasi'] ); ?></span>
 		<?php endif; ?>
@@ -75,17 +75,22 @@ $related = new WP_Query( array(
 				<h2><?php esc_html_e( 'Modul yang Dipelajari', 'fresh-consultant' ); ?></h2>
 				<div class="fc-accordion">
 					<?php $index = 0; foreach ( $meta['modul'] as $group => $items ) : ?>
+						<?php $panel_id = 'fc-accordion-panel-' . ( $index + 1 ); ?>
 						<div class="fc-accordion__item<?php echo 0 === $index ? ' is-open' : ''; ?>">
-							<button type="button" class="fc-accordion__toggle" aria-expanded="<?php echo 0 === $index ? 'true' : 'false'; ?>">
-								<span><?php echo esc_html( $group ); ?></span>
-								<?php echo fresh_icon( 'chevron' ); ?>
-							</button>
-							<div class="fc-accordion__panel">
-								<ul class="fc-check-list">
-									<?php foreach ( $items as $item ) : ?>
-										<li><?php echo fresh_icon( 'check' ); ?><span><?php echo esc_html( $item ); ?></span></li>
-									<?php endforeach; ?>
-								</ul>
+							<h3 class="fc-accordion__heading">
+								<button type="button" class="fc-accordion__toggle" aria-expanded="<?php echo 0 === $index ? 'true' : 'false'; ?>" aria-controls="<?php echo esc_attr( $panel_id ); ?>">
+									<span><?php echo esc_html( $group ); ?></span>
+									<?php echo fresh_icon( 'chevron' ); ?>
+								</button>
+							</h3>
+							<div class="fc-accordion__panel" id="<?php echo esc_attr( $panel_id ); ?>">
+								<div class="fc-accordion__panel-inner">
+									<ul class="fc-check-list">
+										<?php foreach ( $items as $item ) : ?>
+											<li><?php echo fresh_icon( 'check' ); ?><span><?php echo esc_html( $item ); ?></span></li>
+										<?php endforeach; ?>
+									</ul>
+								</div>
 							</div>
 						</div>
 						<?php $index++; ?>

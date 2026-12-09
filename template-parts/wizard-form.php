@@ -21,7 +21,7 @@ $prefill = isset( $_GET['pelatihan'] ) ? sanitize_text_field( wp_unslash( $_GET[
 		<div class="fc-form-row">
 			<div class="fc-field">
 				<label for="fw-judul"><?php esc_html_e( 'Judul Pelatihan', 'fresh-consultant' ); ?></label>
-				<input id="fw-judul" name="judul_pelatihan" type="text" value="<?php echo esc_attr( $prefill ); ?>" placeholder="<?php esc_attr_e( 'Masukkan judul pelatihan', 'fresh-consultant' ); ?>">
+				<input id="fw-judul" name="judul_pelatihan" type="text" value="<?php echo esc_attr( $prefill ); ?>" placeholder="<?php esc_attr_e( 'Masukkan judul pelatihan', 'fresh-consultant' ); ?>" required>
 				<p class="fc-field__error" hidden></p>
 			</div>
 			<div class="fc-field">
@@ -33,7 +33,7 @@ $prefill = isset( $_GET['pelatihan'] ) ? sanitize_text_field( wp_unslash( $_GET[
 
 		<div class="fc-field">
 			<label for="fw-perusahaan"><?php esc_html_e( 'Nama Perusahaan', 'fresh-consultant' ); ?> <span class="fc-req">*</span></label>
-			<input id="fw-perusahaan" name="nama_perusahaan" type="text" placeholder="<?php esc_attr_e( 'Masukkan nama perusahaan', 'fresh-consultant' ); ?>">
+			<input id="fw-perusahaan" name="nama_perusahaan" type="text" placeholder="<?php esc_attr_e( 'Masukkan nama perusahaan', 'fresh-consultant' ); ?>" required autocomplete="organization">
 			<p class="fc-field__error" hidden></p>
 		</div>
 
@@ -49,7 +49,7 @@ $prefill = isset( $_GET['pelatihan'] ) ? sanitize_text_field( wp_unslash( $_GET[
 		<div class="fc-form-row">
 			<div class="fc-field">
 				<label for="fw-nama"><?php esc_html_e( 'Nama Lengkap', 'fresh-consultant' ); ?> <span class="fc-req">*</span></label>
-				<input id="fw-nama" name="nama_lengkap" type="text" placeholder="<?php esc_attr_e( 'Masukkan nama lengkap Anda', 'fresh-consultant' ); ?>">
+				<input id="fw-nama" name="nama_lengkap" type="text" placeholder="<?php esc_attr_e( 'Masukkan nama lengkap Anda', 'fresh-consultant' ); ?>" required autocomplete="name">
 				<p class="fc-field__error" hidden></p>
 			</div>
 			<div class="fc-field">
@@ -62,12 +62,12 @@ $prefill = isset( $_GET['pelatihan'] ) ? sanitize_text_field( wp_unslash( $_GET[
 		<div class="fc-form-row">
 			<div class="fc-field">
 				<label for="fw-email"><?php esc_html_e( 'Email', 'fresh-consultant' ); ?> <span class="fc-req">*</span></label>
-				<input id="fw-email" name="email" type="email" placeholder="<?php esc_attr_e( 'Masukkan email Anda', 'fresh-consultant' ); ?>">
+				<input id="fw-email" name="email" type="email" placeholder="<?php esc_attr_e( 'Masukkan email Anda', 'fresh-consultant' ); ?>" required autocomplete="email">
 				<p class="fc-field__error" hidden></p>
 			</div>
 			<div class="fc-field">
 				<label for="fw-hp"><?php esc_html_e( 'No HP', 'fresh-consultant' ); ?> <span class="fc-req">*</span></label>
-				<input id="fw-hp" name="no_hp" type="tel" inputmode="tel" placeholder="<?php esc_attr_e( 'Masukkan nomor HP Anda', 'fresh-consultant' ); ?>">
+				<input id="fw-hp" name="no_hp" type="tel" inputmode="tel" placeholder="<?php esc_attr_e( 'Masukkan nomor HP Anda', 'fresh-consultant' ); ?>" required autocomplete="tel">
 				<p class="fc-field__error" hidden></p>
 			</div>
 		</div>

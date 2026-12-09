@@ -19,9 +19,15 @@
     }
     var element = document.createElement('div');
     element.className = 'fc-toast' + (type ? ' fc-toast--' + type : '');
-    element.innerHTML =
-      '<span>' + message + '</span>' +
-      '<button type="button" class="fc-toast__close" aria-label="Tutup">&times;</button>';
+    var text = document.createElement('span');
+    text.textContent = message;
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'fc-toast__close';
+    close.setAttribute('aria-label', freshData.i18n.closeToast);
+    close.textContent = '\u00D7';
+    element.appendChild(text);
+    element.appendChild(close);
     root.appendChild(element);
 
     var timer = setTimeout(dismiss, 5000);
@@ -34,7 +40,7 @@
       }, 260);
     }
 
-    $('.fc-toast__close', element).addEventListener('click', dismiss);
+    close.addEventListener('click', dismiss);
   }
 
   function validateField(field) {
@@ -42,26 +48,75 @@
     if (!input) {
       return true;
     }
-    var error = $('.fc-field__error', field);
     var message = '';
 
     if (input.hasAttribute('required') && !input.value.trim()) {
-      message = 'Bagian ini wajib diisi.';
+      message = freshData.i18n.required;
     } else if (input.type === 'email' && input.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value)) {
-      message = 'Format email belum benar.';
+      message = freshData.i18n.invalidEmail;
     } else if (input.name === 'no_hp' && input.value && !/^\+?[0-9]{9,16}$/.test(input.value.replace(/[\s-]/g, ''))) {
-      message = 'No HP harus 9-16 digit angka.';
+      message = freshData.i18n.invalidPhone;
+    } else if (input.name === 'jumlah_peserta' && input.value) {
+      var jumlah = parseInt(input.value, 10);
+      if (jumlah < 1 || jumlah > 500) {
+        message = freshData.i18n.invalidPeserta;
+      }
     }
 
     field.classList.toggle('has-error', Boolean(message));
-    if (error) {
-      error.hidden = !message;
+    var error = $('.fc-field__error', field);
+    if (message) {
+      if (!error) {
+        error = document.createElement('p');
+        error.className = 'fc-field__error';
+        field.appendChild(error);
+      }
+      error.hidden = false;
       error.textContent = message;
+      error.id = input.id + '-error';
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', error.id);
+    } else {
+      if (error) {
+        error.hidden = true;
+        error.textContent = '';
+      }
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-describedby');
     }
     return !message;
   }
 
-  window.FreshUI = { $: $, $$: $$, toast: toast, validateField: validateField };
+  function submitForm(form, options) {
+    var button = $('button[type="submit"]', form);
+    var original = button.textContent;
+    button.disabled = true;
+    button.textContent = freshData.i18n.sending;
+
+    var data = new FormData(form);
+    data.append('action', options.action);
+
+    fetch(freshData.ajaxUrl, { method: 'POST', body: data, credentials: 'same-origin' })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (result) {
+        if (result && result.success) {
+          options.onSuccess(result);
+        } else {
+          options.onError(result);
+        }
+      })
+      .catch(function () {
+        options.onError(null);
+      })
+      .finally(function () {
+        button.disabled = false;
+        button.textContent = original;
+      });
+  }
+
+  window.FreshUI = { $: $, $$: $$, toast: toast, validateField: validateField, submitForm: submitForm };
 
   function initNav() {
     var toggle = $('#fc-nav-toggle');
@@ -73,6 +128,14 @@
       var open = toggle.getAttribute('aria-expanded') === 'true';
       toggle.setAttribute('aria-expanded', String(!open));
       nav.classList.toggle('is-open');
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape' || !nav.classList.contains('is-open')) {
+        return;
+      }
+      nav.classList.remove('is-open');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.focus();
     });
   }
 
@@ -89,6 +152,14 @@
       if (open) {
         $('input', form).focus();
       }
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape' || form.hidden) {
+        return;
+      }
+      form.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.focus();
     });
   }
 
@@ -115,7 +186,13 @@
             return;
           }
           tabs.forEach(function (tab) {
-            tab.classList.toggle('is-active', tab.getAttribute('href') === '#' + entry.target.id);
+            var active = tab.getAttribute('href') === '#' + entry.target.id;
+            tab.classList.toggle('is-active', active);
+            if (active) {
+              tab.setAttribute('aria-current', 'true');
+            } else {
+              tab.removeAttribute('aria-current');
+            }
           });
         });
       },

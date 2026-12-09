@@ -31,41 +31,24 @@
         }
       });
       if (!valid) {
-        FreshUI.toast('Periksa kembali data yang belum lengkap.', 'error');
+        FreshUI.toast(freshData.i18n.checkForm, 'error');
         return;
       }
 
-      var button = $('button[type="submit"]', form);
-      var original = button.textContent;
-      button.disabled = true;
-      button.textContent = freshData.i18n.sending;
-
-      var data = new FormData(form);
-      data.append('action', 'fc_submit_pendaftaran');
-
-      fetch(freshData.ajaxUrl, { method: 'POST', body: data, credentials: 'same-origin' })
-        .then(function (response) {
-          return response.json();
-        })
-        .then(function (result) {
-          if (result && result.success) {
-            FreshUI.toast(result.data.message, 'success');
-            form.reset();
-            var judul = $('#fc-judul', form);
-            if (judul && judul.hasAttribute('readonly') && judul.defaultValue) {
-              judul.value = judul.defaultValue;
-            }
-          } else {
-            FreshUI.toast((result && result.data && result.data.message) || freshData.i18n.error, 'error');
+      FreshUI.submitForm(form, {
+        action: 'fc_submit_pendaftaran',
+        onSuccess: function (result) {
+          FreshUI.toast(result.data.message, 'success');
+          form.reset();
+          var judul = $('#fc-judul', form);
+          if (judul && judul.hasAttribute('readonly') && judul.defaultValue) {
+            judul.value = judul.defaultValue;
           }
-        })
-        .catch(function () {
-          FreshUI.toast(freshData.i18n.error, 'error');
-        })
-        .finally(function () {
-          button.disabled = false;
-          button.textContent = original;
-        });
+        },
+        onError: function (result) {
+          FreshUI.toast((result && result.data && result.data.message) || freshData.i18n.error, 'error');
+        }
+      });
     });
   }
 

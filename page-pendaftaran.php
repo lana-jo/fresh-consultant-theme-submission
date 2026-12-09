@@ -24,7 +24,7 @@ get_header();
 					<span class="fc-progress__segment" data-segment="2"></span>
 					<span class="fc-progress__segment" data-segment="3"></span>
 				</div>
-				<div class="fc-progress__meta">
+				<div class="fc-progress__meta" aria-live="polite">
 					<span data-progress-label><?php esc_html_e( 'Langkah 1 dari 3', 'fresh-consultant' ); ?></span>
 					<span data-progress-step><?php esc_html_e( 'Kebutuhan Pelatihan', 'fresh-consultant' ); ?></span>
 				</div>

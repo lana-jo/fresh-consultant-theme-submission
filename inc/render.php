@@ -37,7 +37,7 @@ function fresh_render_section( $key, $sertifikasi, $paged = 1 ) {
 			get_template_part( 'template-parts/card-pelatihan' );
 		}
 	} else {
-		echo '<p class="fc-empty">' . esc_html__( 'Belum ada pelatihan yang cocok dengan filter.', 'fresh-consultant' ) . '</p>';
+		echo '<p class="fc-empty">' . esc_html__( 'Belum ada pelatihan yang cocok dengan filter.', 'fresh-consultant' ) . ' <a href="' . esc_url( get_post_type_archive_link( 'pelatihan' ) ) . '">' . esc_html__( 'Lihat semua pelatihan', 'fresh-consultant' ) . '</a></p>';
 	}
 	wp_reset_postdata();
 
@@ -58,16 +58,18 @@ function fresh_pagination( $key, $pages, $current ) {
 		return;
 	}
 
-	$param = 's' === $key ? 'paged' : 'paged_n';
+	$param  = 's' === $key ? 'paged' : 'paged_n';
+	$anchor = 's' === $key ? '#sertifikasi' : '#non-sertifikasi';
 
 	echo '<nav class="fc-pagination" data-pagination="' . esc_attr( $key ) . '" aria-label="' . esc_attr__( 'Navigasi pelatihan', 'fresh-consultant' ) . '">';
 
 	if ( $current > 1 ) {
 		$url = add_query_arg( $param, $current - 1, home_url( '/' ) );
 		printf(
-			'<a class="fc-page" href="%s" data-page="%d">%s</a>',
-			esc_url( $url . '#sertifikasi' ),
+			'<a class="fc-page" href="%1$s" data-page="%2$d" aria-label="%3$s">%4$s</a>',
+			esc_url( $url . $anchor ),
 			$current - 1,
+			esc_attr__( 'Halaman sebelumnya', 'fresh-consultant' ),
 			esc_html__( '&lsaquo;', 'fresh-consultant' )
 		);
 	}
@@ -76,19 +78,22 @@ function fresh_pagination( $key, $pages, $current ) {
 		$url   = add_query_arg( $param, $i, home_url( '/' ) );
 		$class = 'fc-page' . ( $i === $current ? ' is-active' : '' );
 		printf(
-			'<a class="%1$s" href="%2$s" data-page="%3$d">%3$d</a>',
+			'<a class="%1$s" href="%2$s" data-page="%3$d" aria-label="%4$s"%5$s>%3$d</a>',
 			esc_attr( $class ),
-			esc_url( $url . '#sertifikasi' ),
-			$i
+			esc_url( $url . $anchor ),
+			$i,
+			esc_attr( sprintf( __( 'Halaman %d', 'fresh-consultant' ), $i ) ),
+			$i === $current ? ' aria-current="page"' : ''
 		);
 	}
 
 	if ( $current < $pages ) {
 		$url = add_query_arg( $param, $current + 1, home_url( '/' ) );
 		printf(
-			'<a class="fc-page" href="%s" data-page="%d">%s</a>',
-			esc_url( $url . '#sertifikasi' ),
+			'<a class="fc-page" href="%1$s" data-page="%2$d" aria-label="%3$s">%4$s</a>',
+			esc_url( $url . $anchor ),
 			$current + 1,
+			esc_attr__( 'Halaman berikutnya', 'fresh-consultant' ),
 			esc_html__( '&rsaquo;', 'fresh-consultant' )
 		);
 	}

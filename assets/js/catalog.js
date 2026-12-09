@@ -8,6 +8,10 @@
   var $ = FreshUI.$;
   var $$ = FreshUI.$$;
 
+  function pageLabel(number) {
+    return freshData.i18n.page + ' ' + number;
+  }
+
   function collectFilterData(pages) {
     var form = $('#fc-filter-form');
     var data = form ? new FormData(form) : new FormData();
@@ -29,16 +33,31 @@
     }
     var html = '';
     if (current > 1) {
-      html += '<a class="fc-page" href="#" data-page="' + (current - 1) + '">&lsaquo;</a>';
+      html +=
+        '<a class="fc-page" href="#" data-page="' + (current - 1) + '" aria-label="' + freshData.i18n.prevPage + '">&lsaquo;</a>';
     }
     for (var i = 1; i <= pages; i++) {
+      var active = i === current;
       html +=
-        '<a class="fc-page' + (i === current ? ' is-active' : '') + '" href="#" data-page="' + i + '">' + i + '</a>';
+        '<a class="fc-page' + (active ? ' is-active' : '') + '" href="#" data-page="' + i + '" aria-label="' + pageLabel(i) + '"' +
+        (active ? ' aria-current="page"' : '') + '>' + i + '</a>';
     }
     if (current < pages) {
-      html += '<a class="fc-page" href="#" data-page="' + (current + 1) + '">&rsaquo;</a>';
+      html +=
+        '<a class="fc-page" href="#" data-page="' + (current + 1) + '" aria-label="' + freshData.i18n.nextPage + '">&rsaquo;</a>';
     }
     nav.innerHTML = html;
+  }
+
+  function toggleSections(sertifikasi) {
+    var sertifikasiSection = $('[data-section="s"]');
+    if (sertifikasiSection) {
+      sertifikasiSection.hidden = sertifikasi === '0';
+    }
+    var nonSertifikasiSection = $('[data-section="n"]');
+    if (nonSertifikasiSection) {
+      nonSertifikasiSection.hidden = sertifikasi === '1';
+    }
   }
 
   function loadResults(pages, scrollTarget) {
@@ -67,6 +86,7 @@
           state.pages[key] = result.data['page_' + key];
           renderPagination(key, result.data['pages_' + key], result.data['page_' + key]);
         });
+        toggleSections(result.data.sertifikasi);
         if (scrollTarget) {
           var section = $('[data-section="' + scrollTarget + '"]');
           if (section) {
@@ -103,6 +123,11 @@
     });
 
     document.addEventListener('click', function (event) {
+      if (event.target.closest('.fc-empty__reset')) {
+        form.reset();
+        loadResults({ s: 1, n: 1 }, null);
+        return;
+      }
       var link = event.target.closest('[data-pagination] .fc-page');
       if (!link) {
         return;
