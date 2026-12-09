@@ -15,21 +15,23 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array
  */
 function fresh_read_filters() {
-	$metode_allowed = array( '', 'Online', 'Offline', 'Hybrid' );
-	$urut_allowed   = array( 'terbaru', 'tanggal', 'nama' );
+	$metode_allowed    = array( '', 'Online', 'Offline', 'Hybrid' );
+	$urut_allowed      = array( 'terbaru', 'tanggal', 'nama' );
+	$sertifikasi_allow = array( '', '0', '1' );
 
-	$metode = isset( $_POST['metode'] ) ? sanitize_text_field( wp_unslash( $_POST['metode'] ) ) : '';
-	$urut   = isset( $_POST['urutkan'] ) ? sanitize_key( wp_unslash( $_POST['urutkan'] ) ) : 'terbaru';
+	$metode      = isset( $_POST['metode'] ) ? sanitize_text_field( wp_unslash( $_POST['metode'] ) ) : '';
+	$urut        = isset( $_POST['urutkan'] ) ? sanitize_key( wp_unslash( $_POST['urutkan'] ) ) : 'terbaru';
+	$sertifikasi = isset( $_POST['sertifikasi'] ) ? sanitize_key( wp_unslash( $_POST['sertifikasi'] ) ) : '';
 
 	return array(
 		'search'      => isset( $_POST['s'] ) ? sanitize_text_field( wp_unslash( $_POST['s'] ) ) : '',
 		'kategori'    => isset( $_POST['kategori'] ) ? absint( $_POST['kategori'] ) : 0,
 		'metode'      => in_array( $metode, $metode_allowed, true ) ? $metode : '',
-		'sertifikasi' => isset( $_POST['sertifikasi'] ) ? sanitize_key( wp_unslash( $_POST['sertifikasi'] ) ) : '',
+		'sertifikasi' => in_array( $sertifikasi, $sertifikasi_allow, true ) ? $sertifikasi : '',
 		'lokasi'      => isset( $_POST['lokasi'] ) ? sanitize_text_field( wp_unslash( $_POST['lokasi'] ) ) : '',
 		'urutkan'     => in_array( $urut, $urut_allowed, true ) ? $urut : 'terbaru',
-		'page_s'      => isset( $_POST['page_s'] ) ? max( 1, absint( $_POST['page_s'] ) ) : 1,
-		'page_n'      => isset( $_POST['page_n'] ) ? max( 1, absint( $_POST['page_n'] ) ) : 1,
+		'page_s'      => isset( $_POST['page_s'] ) ? max( 1, min( 50, absint( $_POST['page_s'] ) ) ) : 1,
+		'page_n'      => isset( $_POST['page_n'] ) ? max( 1, min( 50, absint( $_POST['page_n'] ) ) ) : 1,
 	);
 }
 
@@ -44,7 +46,7 @@ function fresh_filter_query_args( $filters, $sertifikasi ) {
 	$args = array(
 		'post_type'      => 'pelatihan',
 		'post_status'    => 'publish',
-		'posts_per_page' => 6,
+		'posts_per_page' => 12,
 		'paged'          => $filters['page_s'],
 		'meta_query'     => array(
 			array(
@@ -108,7 +110,8 @@ function fresh_render_cards( $query ) {
 	$html = '';
 
 	if ( ! $query->have_posts() ) {
-		return '<p class="fc-empty">' . esc_html__( 'Belum ada pelatihan yang cocok dengan filter.', 'fresh-consultant' ) . '</p>';
+		return '<div class="fc-empty"><p>' . esc_html__( 'Belum ada pelatihan yang cocok dengan filter.', 'fresh-consultant' ) . '</p>'
+			. '<button type="button" class="fc-empty__reset">' . esc_html__( 'Hapus filter', 'fresh-consultant' ) . '</button></div>';
 	}
 
 	while ( $query->have_posts() ) {
@@ -138,7 +141,9 @@ function fresh_ajax_filter_pelatihan() {
 	);
 
 	$page_map = array( 's' => $filters['page_s'], 'n' => $filters['page_n'] );
-	$response = array();
+	$response = array(
+		'sertifikasi' => $filters['sertifikasi'],
+	);
 
 	foreach ( $queries as $key => $query ) {
 		$response[ 'html_' . $key ]  = fresh_render_cards( $query );

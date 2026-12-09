@@ -12,7 +12,7 @@
 		<div class="fc-footer__grid">
 			<div class="fc-footer__brand">
 				<a class="fc-logo fc-logo--light" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
-					<img class="fc-logo__img fc-logo__img--light" src="<?php echo esc_url( FRESH_URI . '/assets/img/logo-fresh.png' ); ?>" width="272" height="144" alt="<?php bloginfo( 'name' ); ?>">
+					<img class="fc-logo__img fc-logo__img--light" src="<?php echo esc_url( FRESH_URI . '/assets/img/logo-fresh.png' ); ?>" width="272" height="144" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
 				</a>
 				<h2 class="fc-footer__company"><?php esc_html_e( 'PT FRESH GALANG MANDIRI', 'fresh-consultant' ); ?></h2>
 				<p class="fc-footer__address">

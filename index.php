@@ -23,7 +23,7 @@ get_header();
 							<a href="<?php the_permalink(); ?>"><?php the_post_thumbnail( 'fc-card' ); ?></a>
 						<?php endif; ?>
 						<div class="fc-post-card__body">
-							<h2><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
+							<h2><a href="<?php the_permalink(); ?>"><?php echo esc_html( get_the_title() ); ?></a></h2>
 							<p><?php echo esc_html( get_the_excerpt() ); ?></p>
 							<a class="fc-link" href="<?php the_permalink(); ?>"><?php esc_html_e( 'Baca selengkapnya', 'fresh-consultant' ); ?></a>
 						</div>

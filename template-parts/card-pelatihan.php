@@ -5,6 +5,10 @@
  * @package fresh-consultant
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $meta     = fresh_pelatihan_meta();
 $terms    = get_the_terms( get_the_ID(), 'fc_kategori' );
 $kategori = ( $terms && ! is_wp_error( $terms ) ) ? $terms[0]->name : '';
@@ -21,7 +25,7 @@ $tanggal  = fresh_date_range( get_the_ID() );
 	<span class="fc-badge"><?php echo esc_html( $meta['metode'] ); ?></span>
 	<div class="fc-card__body">
 		<h3 class="fc-card__title">
-			<a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
+			<a href="<?php the_permalink(); ?>"><?php echo esc_html( get_the_title() ); ?></a>
 		</h3>
 		<?php if ( $kategori || $meta['lokasi'] ) : ?>
 			<p class="fc-card__meta">

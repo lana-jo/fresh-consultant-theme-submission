@@ -5,6 +5,10 @@
  * @package fresh-consultant
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $kategori_terms = get_terms( array(
 	'taxonomy'   => 'fc_kategori',
 	'hide_empty' => false,

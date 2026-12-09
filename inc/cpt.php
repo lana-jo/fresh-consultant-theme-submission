@@ -21,6 +21,7 @@ function fresh_register_post_types() {
 		'public'       => true,
 		'has_archive'  => true,
 		'rewrite'      => array( 'slug' => 'pelatihan' ),
+		'query_var'    => false,
 		'menu_icon'    => 'dashicons-welcome-learn-more',
 		'menu_position'=> 20,
 		'supports'     => array( 'title', 'editor', 'thumbnail', 'excerpt' ),
@@ -39,6 +40,17 @@ function fresh_register_post_types() {
 		'menu_position' => 21,
 		'supports'      => array( 'title' ),
 		'capability_type' => 'post',
+		'map_meta_cap'    => true,
+		'capabilities'    => array(
+			'edit_posts'           => 'manage_options',
+			'edit_others_posts'    => 'manage_options',
+			'publish_posts'        => 'manage_options',
+			'delete_posts'         => 'manage_options',
+			'delete_others_posts'  => 'manage_options',
+			'delete_private_posts' => 'manage_options',
+			'edit_private_posts'   => 'manage_options',
+			'read_private_posts'   => 'manage_options',
+		),
 	) );
 }
 add_action( 'init', 'fresh_register_post_types' );
