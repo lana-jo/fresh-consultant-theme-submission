@@ -17,7 +17,7 @@ Tema mengimplementasikan 3 desain yang diberikan:
 
 ### Kebutuhan
 
-- WordPress 6.0+ (diuji sampai WP 7.1), PHP 7.4+.
+- WordPress 6.0+ (diuji sampai WP 7.2), PHP 7.4+.
 - Tanpa plugin tambahan: semua fitur (CPT, AJAX, wizard) bawaan tema.
 
 ## Setup Konten
@@ -77,7 +77,7 @@ Pengembangan tema dibantu AI (pembuatan struktur, penulisan kode, dan pengujian 
 | Bagian | Peran AI | Catatan perbaikan manual |
 | --- | --- | --- |
 | Struktur tema, CPT, meta box, template PHP | Generate awal dari spesifikasi desain | Review konvensi WP, sanitasi input, i18n |
-| CSS (9 file per area) | Generate dari mockup | Penyesuaian spacing/warna saat diverifikasi visual |
+| CSS (8 file per area) | Generate dari mockup | Penyesuaian spacing/warna saat diverifikasi visual |
 | JS katalog, form, wizard | Generate logika interaksi | Perbaikan bug di bawah |
 | Pengujian E2E (skrip Playwright) | Generate skrip | Skenario dan interpretasi hasil manual |
 
@@ -87,15 +87,6 @@ Bug yang ditemukan saat pengujian dan diperbaiki manual:
 2. **Wizard tidak termuat**: `is_page_template()` tidak cocok untuk template berbasis slug; enqueuing diubah agar selalu dimuat.
 3. **Seed gambar gagal via subprocess**: diganti proses attachment in-process.
 4. **Loop dependensi skrip**: `fresh-main` mendaftar bergantung pada dirinya sendiri menyebabkan timeout; dipetakan ulang dependensinya.
-
-## Kredensial Lingkungan Dev Lokal
-
-Hanya untuk pengujian lokal, jangan dipakai di produksi:
-
-- URL: `http://127.0.0.1:8090`
-- Admin: `admin` / `admin-local-dev`
-- Database: MariaDB `wp_test`, user `wp`, prefix tabel `fcd_`
-- Server: `php -S 127.0.0.1:8090 -t . router-dev.php` dari folder instal WordPress dev
 
 ## Struktur Folder
 
@@ -118,10 +109,9 @@ fresh-consultant/
 │   ├── checklist.php          # Checklist materi
 │   ├── form-daftar.php        # Form pendaftaran sidebar
 │   └── wizard-form.php        # Form wizard 3 langkah
-├── assets/css/                # 9 file CSS per area
+├── assets/css/                # 8 file CSS per area
 ├── assets/js/                 # main, catalog, form, wizard
 ├── assets/img/                # Gambar hero + thumbnail
-├── dev/seed-pelatihan.php     # Seed data contoh
 ├── front-page.php             # Katalog (beranda)
 ├── archive-pelatihan.php      # Arsip pelatihan
 ├── single-pelatihan.php       # Detail pelatihan
