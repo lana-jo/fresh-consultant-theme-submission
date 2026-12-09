@@ -24,22 +24,14 @@ function fresh_is_disposable_email( $email ) {
 
 	// Domain blokir beserta token heuristiknya; token kosong berarti hanya blokir domain persis.
 	$rules = array(
-		'mailinator.com'    => 'mailinator',
-		'10minutemail.com'  => '10minute',
-		'guerrillamail.com' => 'guerrilla',
-		'yopmail.com'       => 'yopmail',
-		'temp-mail.org'     => '',
-		'throwawaymail.com' => 'throwaway',
-		'getnada.com'       => 'getnada',
-		'dispostable.com'   => 'dispostable',
-		'sharklasers.com'   => 'sharklasers',
-		'trashmail.com'     => 'trashmail',
-		'maildrop.cc'       => 'maildrop',
-		'mailnesia.com'     => 'mailnesia',
-		'tempmail.net'      => 'tempmail',
-		'fakeinbox.com'     => 'fakeinbox',
-		'spamgourmet.com'   => 'spamgourmet',
-		'mailcatch.com'     => 'mailcatch',
+		'mailinator.com'    => 'mailinator',   '10minutemail.com'  => '10minute',
+		'guerrillamail.com' => 'guerrilla',    'yopmail.com'       => 'yopmail',
+		'temp-mail.org'     => '',             'throwawaymail.com' => 'throwaway',
+		'getnada.com'       => 'getnada',      'dispostable.com'   => 'dispostable',
+		'sharklasers.com'   => 'sharklasers',  'trashmail.com'     => 'trashmail',
+		'maildrop.cc'       => 'maildrop',     'mailnesia.com'     => 'mailnesia',
+		'tempmail.net'      => 'tempmail',     'fakeinbox.com'     => 'fakeinbox',
+		'spamgourmet.com'   => 'spamgourmet',  'mailcatch.com'     => 'mailcatch',
 		'mintemail.com'     => 'mintemail',
 		'tempinbox.com'     => 'tempinbox',
 	);
@@ -168,10 +160,20 @@ function fresh_ajax_submit_pendaftaran() {
 		wp_send_json_error( array( 'message' => __( 'Sesi kedaluwarsa. Muat ulang halaman.', 'fresh-consultant' ) ), 403 );
 	}
 
-	$ip_key   = 'fc_rl_' . md5( isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( $_SERVER['REMOTE_ADDR'] ) : '' );
+	$ip       = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( $_SERVER['REMOTE_ADDR'] ) : '';
+	$ip_key   = 'fc_rl_' . md5( $ip );
+	$hour_key = 'fc_rl_h_' . md5( $ip );
 	if ( get_transient( $ip_key ) ) {
 		wp_send_json_error( array( 'message' => __( 'Terlalu banyak percobaan. Tunggu 15 detik lagi.', 'fresh-consultant' ) ), 429 );
 	}
+
+	$hourly = (int) get_transient( $hour_key );
+	if ( $hourly >= 10 ) {
+		wp_send_json_error( array( 'message' => __( 'Terlalu banyak percobaan. Coba lagi nanti.', 'fresh-consultant' ) ), 429 );
+	}
+
+	set_transient( $ip_key, 1, 15 );
+	set_transient( $hour_key, $hourly + 1, HOUR_IN_SECONDS );
 
 	list( $data, $errors ) = fresh_read_pendaftaran();
 
@@ -184,7 +186,7 @@ function fresh_ajax_submit_pendaftaran() {
 
 	$post_id = wp_insert_post( array(
 		'post_type'   => 'pendaftaran',
-		'post_status' => 'publish',
+		'post_status' => 'private',
 		'post_title'  => $data['nama_lengkap'] . ' - ' . $data['judul_pelatihan'],
 	) );
 
@@ -200,13 +202,14 @@ function fresh_ajax_submit_pendaftaran() {
 	}
 	update_post_meta( $post_id, 'fc_status', 'baru' );
 
-	set_transient( $ip_key, 1, 15 );
+	$referensi = 'FC-' . strtoupper( wp_generate_password( 8, false ) );
+	update_post_meta( $post_id, 'fc_referensi', $referensi );
 
 	fresh_send_notifikasi_admin( $data );
 
 	wp_send_json_success( array(
 		'message'   => __( 'Pendaftaran berhasil dikirim. Tim kami akan menghubungi Anda.', 'fresh-consultant' ),
-		'referensi' => $post_id,
+		'referensi' => $referensi,
 	) );
 }
 add_action( 'wp_ajax_fc_submit_pendaftaran', 'fresh_ajax_submit_pendaftaran' );
