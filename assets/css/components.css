@@ -1,4 +1,6 @@
-/* Komponen inti: tombol, grid, kartu, badge, pagination */
+/* Komponen inti: tombol, grid, kartu, badge, pagination, formulir, toast. */
+
+@layer fc-base {
 
 .fc-btn {
   display: inline-flex;
@@ -13,40 +15,19 @@
   transition: background 0.2s ease, color 0.2s ease;
 }
 
-.fc-btn--primary {
-  background: var(--fc-primary);
-  color: #fff;
-}
+.fc-btn--primary { background: var(--fc-primary); color: #fff; }
 
-.fc-btn--primary:hover {
-  background: var(--fc-primary-dark);
-  color: #fff;
-}
+.fc-btn--primary:hover { background: var(--fc-primary-dark); color: #fff; }
 
-.fc-btn--ghost {
-  background: #fff;
-  color: var(--fc-ink);
-  border-color: var(--fc-border);
-}
+.fc-btn--ghost { background: #fff; color: var(--fc-ink); border-color: var(--fc-border); }
 
-.fc-btn--ghost:hover {
-  border-color: var(--fc-primary);
-  color: var(--fc-primary);
-}
+.fc-btn--ghost:hover { border-color: var(--fc-primary); color: var(--fc-primary); }
 
-.fc-btn--block {
-  width: 100%;
-}
+.fc-btn--block { width: 100%; }
 
-.fc-btn[disabled] {
-  opacity: 0.65;
-  cursor: not-allowed;
-  transform: none;
-}
+.fc-btn[disabled] { opacity: 0.65; cursor: not-allowed; transform: none; }
 
-.fc-link {
-  font-weight: 600;
-}
+.fc-link { font-weight: 600; }
 
 .fc-grid {
   display: grid;
@@ -72,11 +53,7 @@
   overflow: hidden;
 }
 
-.fc-card__thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
+.fc-card__thumb img { width: 100%; height: 100%; object-fit: cover; }
 
 .fc-badge {
   position: absolute;
@@ -108,19 +85,11 @@
   overflow: hidden;
 }
 
-.fc-card__title a {
-  color: var(--fc-ink);
-}
+.fc-card__title a { color: var(--fc-ink); }
 
-.fc-card__title a:hover {
-  color: var(--fc-primary);
-}
+.fc-card__title a:hover { color: var(--fc-primary); }
 
-.fc-card__meta {
-  margin: 0;
-  font-size: 12.5px;
-  color: var(--fc-muted);
-}
+.fc-card__meta { margin: 0; font-size: 12.5px; color: var(--fc-muted); }
 
 .fc-card__date {
   margin: 2px 0 0;
@@ -163,8 +132,116 @@
 }
 
 .fc-page:hover,
-.fc-page.is-active {
-  background: var(--fc-primary);
+.fc-page.is-active { background: var(--fc-primary); border-color: var(--fc-primary); color: #fff; }
+
+/* Formulir */
+
+.fc-field { margin-bottom: 16px; }
+
+.fc-field label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 7px;
+}
+
+.fc-req { color: var(--fc-danger); }
+
+.fc-field input,
+.fc-field select,
+.fc-field textarea {
+  width: 100%;
+  border: 1px solid var(--fc-border);
+  border-radius: 999px;
+  padding: 12px 18px;
+  background: #fff;
+  color: var(--fc-ink);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fc-field textarea { border-radius: var(--fc-radius); resize: vertical; }
+
+.fc-field input:focus,
+.fc-field select:focus,
+.fc-field textarea:focus {
+  outline: none;
   border-color: var(--fc-primary);
-  color: #fff;
+  box-shadow: inset 0 0 0 1px var(--fc-primary), var(--fc-focus-ring);
+}
+
+.fc-field.has-error input,
+.fc-field.has-error select,
+.fc-field.has-error textarea { border-color: var(--fc-danger); }
+
+.fc-field__error { color: var(--fc-danger); font-size: 12.5px; margin: 6px 0 0; }
+
+.fc-honey {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.fc-form-card {
+  background: #fff;
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-lg);
+  box-shadow: var(--fc-shadow);
+  padding: 26px;
+}
+
+/* Toast notifikasi (root render global di footer.php) */
+
+.fc-toast-root {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: min(360px, calc(100vw - 40px));
+}
+
+.fc-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid var(--fc-border);
+  border-left: 5px solid var(--fc-primary);
+  border-radius: 12px;
+  box-shadow: var(--fc-shadow-lg);
+  padding: 14px 16px;
+  font-size: 14px;
+  animation: fc-toast-in 0.3s ease;
+}
+
+.fc-toast--success { border-left-color: var(--fc-success); }
+
+.fc-toast--error { border-left-color: var(--fc-danger); }
+
+.fc-toast__close {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: var(--fc-muted);
+  font-size: 16px;
+  line-height: 1;
+}
+
+@keyframes fc-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.fc-toast.is-leaving { opacity: 0; transform: translateX(20px); transition: opacity 0.25s ease, transform 0.25s ease; }
+
 }

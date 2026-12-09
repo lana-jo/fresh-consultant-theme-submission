@@ -1,8 +1,10 @@
-/* Halaman katalog: hero dan filter bar */
+/* Halaman katalog: hero, filter bar, chip, dan 404. */
+
+@layer fc-pages {
 
 .fc-hero {
   position: relative;
-  min-height: 420px;
+  min-height: 650px;
   display: flex;
   align-items: center;
   background: var(--fc-navy);
@@ -18,9 +20,19 @@
   opacity: 0.55;
 }
 
+/* Scrim gelap fungsional: menjamin kontras teks putih di atas foto hero. */
+.fc-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, rgba(11, 31, 75, 0.92) 0%, rgba(11, 31, 75, 0.68) 45%, rgba(11, 31, 75, 0.32) 100%);
+}
+
 .fc-hero__inner {
   position: relative;
   z-index: 2;
+  width: 100%;
   padding-top: 70px;
   padding-bottom: 70px;
 }
@@ -41,9 +53,7 @@
   margin: 0;
 }
 
-.fc-hero--compact {
-  min-height: 220px;
-}
+.fc-hero--compact { min-height: 220px; }
 
 .fc-filterbar {
   background: #fff;
@@ -82,7 +92,7 @@
 .fc-filterbar__search input:focus {
   outline: none;
   border-color: var(--fc-primary);
-  box-shadow: 0 0 0 4px rgba(31, 91, 215, 0.12);
+  box-shadow: inset 0 0 0 1px var(--fc-primary), var(--fc-focus-ring);
 }
 
 .fc-filterbar__chips {
@@ -104,6 +114,7 @@
   background: #fff;
   border-radius: 999px;
   padding: 9px 38px 9px 18px;
+  min-height: 44px;
   font-size: 14px;
   color: var(--fc-ink);
   cursor: pointer;
@@ -113,7 +124,7 @@
 .fc-chip select:focus {
   outline: none;
   border-color: var(--fc-primary);
-  box-shadow: 0 0 0 4px rgba(31, 91, 215, 0.12);
+  box-shadow: inset 0 0 0 1px var(--fc-primary), var(--fc-focus-ring);
 }
 
 .fc-chip .fc-icon {
@@ -124,10 +135,7 @@
   color: var(--fc-muted);
 }
 
-.fc-404 {
-  text-align: center;
-  padding: 72px 0 88px;
-}
+.fc-404 { text-align: center; padding: 72px 0 88px; }
 
 .fc-404__code {
   font-size: 72px;
@@ -138,11 +146,7 @@
   line-height: 1;
 }
 
-.fc-404__title {
-  font-size: 30px;
-  font-weight: 800;
-  margin: 0 0 12px;
-}
+.fc-404__title { font-size: 30px; font-weight: 800; margin: 0 0 12px; }
 
 .fc-404__text {
   color: var(--fc-muted);
@@ -150,14 +154,9 @@
   margin: 0 auto 24px;
 }
 
-.fc-404__search {
-  margin-top: 36px;
-}
+.fc-404__search { margin-top: 36px; }
 
-.fc-404__search h2 {
-  font-size: 17px;
-  margin-bottom: 12px;
-}
+.fc-404__search h2 { font-size: 17px; margin-bottom: 12px; }
 
 .fc-404__search .search-form {
   display: flex;
@@ -166,10 +165,7 @@
   margin: 0 auto;
 }
 
-.fc-404__search .search-form label {
-  flex: 1;
-  display: flex;
-}
+.fc-404__search .search-form label { flex: 1; display: flex; }
 
 .fc-404__search .search-form .search-field {
   width: 100%;
@@ -186,4 +182,6 @@
   padding: 10px 20px;
   font-weight: 600;
   cursor: pointer;
+}
+
 }

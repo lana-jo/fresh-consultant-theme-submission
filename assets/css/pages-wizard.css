@@ -1,3 +1,7 @@
+/* Halaman wizard pendaftaran. */
+
+@layer fc-pages {
+
 /* Halaman wizard pendaftaran dan blog */
 
 .fc-wizard-section {
@@ -185,29 +189,4 @@
   font-weight: 600;
 }
 
-.fc-post-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-}
-
-.fc-post-card {
-  border: 1px solid var(--fc-border);
-  border-radius: var(--fc-radius-lg);
-  overflow: hidden;
-  background: #fff;
-}
-
-.fc-post-card img {
-  height: 180px;
-  width: 100%;
-  object-fit: cover;
-}
-
-.fc-post-card__body {
-  padding: 20px;
-}
-
-.fc-post-card__body h2 {
-  font-size: 18px;
 }

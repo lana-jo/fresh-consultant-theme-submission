@@ -11,6 +11,10 @@ Text Domain: fresh-consultant
 Tags: custom-menu, custom-logo, education, one-column, responsive-layout
 */
 
+/* Semua style dasar berada di layer fc-base; responsive.css sengaja tanpa layer
+   agar media query selalu menang atas style halaman, apa pun urutan enqueue. */
+@layer fc-base {
+
 :root {
   --fc-primary: #1f5bd7;
   --fc-primary-dark: #174bae;
@@ -22,29 +26,25 @@ Tags: custom-menu, custom-logo, education, one-column, responsive-layout
   --fc-bg: #f5f8fc;
   --fc-border: #e6ecf5;
   --fc-white: #ffffff;
-  --fc-success: #22c55e;
-  --fc-danger: #ef4444;
+  --fc-success: #15803d;
+  --fc-danger: #b91c1c;
   --fc-radius: 14px;
   --fc-radius-lg: 22px;
   --fc-shadow: 0 2px 10px rgba(15, 35, 80, 0.08);
   --fc-shadow-lg: 0 8px 24px rgba(15, 35, 80, 0.12);
   --fc-container: 1200px;
+  --fc-header-h: 76px;
+  --fc-focus-ring: 0 0 0 2px #fff, 0 0 0 4px #1f5bd7;
   --fc-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
 *,
 *::before,
-*::after {
-  box-sizing: border-box;
-}
+*::after { box-sizing: border-box; }
 
-[hidden] {
-  display: none !important;
-}
+[hidden] { display: none !important; }
 
-html {
-  scroll-behavior: smooth;
-}
+html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
@@ -55,31 +55,18 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-img {
-  max-width: 100%;
-  display: block;
-}
+img { max-width: 100%; display: block; }
 
-a {
-  color: var(--fc-primary);
-  text-decoration: none;
-}
+a { color: var(--fc-primary); text-decoration: none; }
 
-a:hover {
-  color: var(--fc-primary-dark);
-}
+a:hover { color: var(--fc-primary-dark); }
 
 button,
 input,
 select,
-textarea {
-  font-family: inherit;
-  font-size: inherit;
-}
+textarea { font-family: inherit; font-size: inherit; }
 
-button {
-  cursor: pointer;
-}
+button { cursor: pointer; }
 
 h1,
 h2,
@@ -90,25 +77,14 @@ h4 {
   color: var(--fc-ink);
 }
 
-p {
-  margin: 0 0 1em;
-}
+p { margin: 0 0 1em; }
 
-ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+ul { margin: 0; padding: 0; list-style: none; }
 
+/* Cincin fokus dua lapis: terlihat di latar putih, navy, dan tombol biru. */
 :focus-visible {
-  outline: 3px solid rgba(31, 91, 215, 0.45);
-  outline-offset: 2px;
-}
-
-.fc-container {
-  max-width: var(--fc-container);
-  margin: 0 auto;
-  padding: 0 20px;
+  outline: none;
+  box-shadow: var(--fc-focus-ring);
 }
 
 .fc-sr-only {
@@ -133,24 +109,7 @@ ul {
   z-index: 999;
 }
 
-.fc-skip-link:focus {
-  left: 8px;
-  top: 8px;
-}
-
-.fc-section {
-  padding: 56px 0;
-}
-
-.fc-section--soft {
-  background: var(--fc-bg);
-}
-
-.fc-section__title {
-  font-size: 30px;
-  font-weight: 800;
-  margin-bottom: 28px;
-}
+.fc-skip-link:focus { left: 8px; top: 8px; }
 
 .fc-icon {
   width: 1em;
@@ -165,10 +124,8 @@ ul {
   flex: none;
 }
 
-.fc-icon--filled {
-  fill: currentColor;
-  stroke: none;
-}
+/* Teks artikel: dipakai konten detail pelatihan dan halaman statis. */
+.fc-prose p { color: #374151; text-align: justify; }
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -179,4 +136,6 @@ ul {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
 }
