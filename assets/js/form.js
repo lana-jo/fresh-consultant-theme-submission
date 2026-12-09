@@ -13,15 +13,6 @@
       return;
     }
 
-    $$('.fc-field', form).forEach(function (field) {
-      var input = $('input, textarea', field);
-      if (input) {
-        input.addEventListener('blur', function () {
-          FreshUI.validateField(field);
-        });
-      }
-    });
-
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       var valid = true;

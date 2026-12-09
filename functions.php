@@ -106,8 +106,8 @@ function fresh_enqueue_assets() {
 				'error'          => __( 'Terjadi kendala jaringan. Coba lagi sebentar.', 'fresh-consultant' ),
 				'sending'        => __( 'Mengirim...', 'fresh-consultant' ),
 				'required'       => __( 'Bagian ini wajib diisi.', 'fresh-consultant' ),
-				'invalidEmail'   => __( 'Format email belum benar.', 'fresh-consultant' ),
-				'invalidPhone'   => __( 'No HP harus 9-16 digit angka.', 'fresh-consultant' ),
+				'invalidEmail'   => __( 'Format email belum benar. Contoh: nama@perusahaan.com', 'fresh-consultant' ),
+				'invalidPhone'   => __( 'Nomor HP harus 9-16 digit angka.', 'fresh-consultant' ),
 				'invalidPeserta' => __( 'Jumlah peserta harus antara 1 dan 500.', 'fresh-consultant' ),
 				'invalidName'    => __( 'Nama hanya boleh berisi huruf.', 'fresh-consultant' ),
 				'disposableEmail' => __( 'Email sementara tidak dapat digunakan. Gunakan email aktif Anda.', 'fresh-consultant' ),
@@ -135,6 +135,7 @@ function fresh_enqueue_assets() {
 				'summaryPhone'      => __( 'No HP', 'fresh-consultant' ),
 			),
 			'homeUrl' => home_url( '/' ),
+			'disposableTokens' => array_values( array_filter( array_unique( array_values( fresh_disposable_email_rules() ) ) ) ),
 		)
 	);
 }

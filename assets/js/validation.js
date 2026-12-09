@@ -4,13 +4,12 @@
 (function () {
   'use strict';
 
-  var DISPOSABLE_DOMAINS = [
-    'mailinator.com', '10minutemail.com', 'guerrillamail.com', 'yopmail.com',
-    'temp-mail.org', 'throwawaymail.com', 'getnada.com', 'dispostable.com',
-    'sharklasers.com', 'trashmail.com', 'maildrop.cc', 'mailnesia.com',
-    'tempmail.net', 'fakeinbox.com', 'spamgourmet.com', 'mailcatch.com',
-    'mintemail.com', 'tempinbox.com'
-  ];
+  function isDisposableEmail(value) {
+    var domain = value.slice(value.lastIndexOf('@') + 1).toLowerCase();
+    return (freshData.disposableTokens || []).some(function (token) {
+      return domain.indexOf(token) !== -1;
+    });
+  }
 
   function maskValue(type, value) {
     if (type === 'phone') {
@@ -64,8 +63,7 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
         return freshData.i18n.invalidEmail;
       }
-      var domain = value.slice(value.lastIndexOf('@') + 1).toLowerCase();
-      if (DISPOSABLE_DOMAINS.indexOf(domain) !== -1) {
+      if (isDisposableEmail(value)) {
         return freshData.i18n.disposableEmail;
       }
     }
@@ -111,7 +109,26 @@
     return true;
   }
 
+  function blockKeystrokes(event) {
+    var input = event.target;
+    if (!input.getAttribute) {
+      return;
+    }
+    var type = input.getAttribute('data-validate');
+    if (type !== 'phone' && type !== 'number') {
+      return;
+    }
+    if (event.inputType !== 'insertText' || !event.data) {
+      return;
+    }
+    var allowed = type === 'phone' ? /[0-9+]/ : /[0-9]/;
+    if (!allowed.test(event.data)) {
+      event.preventDefault();
+    }
+  }
+
   function bindLiveValidation() {
+    document.addEventListener('beforeinput', blockKeystrokes);
     document.addEventListener('input', function (event) {
       var input = event.target;
       if (!input.getAttribute) {
@@ -126,7 +143,10 @@
         input.value = masked;
       }
       var field = input.closest('.fc-field');
-      if (field && field.classList.contains('has-error')) {
+      var disposable = type === 'email'
+        && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim())
+        && isDisposableEmail(input.value.trim());
+      if (field && (field.classList.contains('has-error') || disposable)) {
         validateField(field);
       }
     });

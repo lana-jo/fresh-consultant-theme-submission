@@ -34,19 +34,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 		<div class="fc-field">
 			<label for="fc-hp"><?php esc_html_e( 'No HP', 'fresh-consultant' ); ?> <span class="fc-req">*</span></label>
-			<input id="fc-hp" name="no_hp" type="tel" inputmode="tel" placeholder="<?php esc_attr_e( 'Masukkan nomor HP Anda', 'fresh-consultant' ); ?>" required autocomplete="tel">
+			<input id="fc-hp" name="no_hp" type="tel" inputmode="tel" pattern="[0-9+]*" data-validate="phone" maxlength="17" placeholder="<?php esc_attr_e( 'Masukkan nomor HP Anda', 'fresh-consultant' ); ?>" required autocomplete="tel">
 			<p class="fc-field__error" hidden></p>
 		</div>
 
 		<div class="fc-field">
 			<label for="fc-judul"><?php esc_html_e( 'Judul Pelatihan', 'fresh-consultant' ); ?> <span class="fc-req">*</span></label>
-			<input id="fc-judul" name="judul_pelatihan" type="text" value="<?php echo esc_attr( get_the_title() ); ?>" readonly tabindex="-1">
+			<input id="fc-judul" name="judul_pelatihan" type="text" maxlength="200" value="<?php echo esc_attr( get_the_title() ); ?>" readonly tabindex="-1">
 			<p class="fc-field__error" hidden></p>
 		</div>
 
 		<div class="fc-field">
 			<label for="fc-pesan"><?php esc_html_e( 'Pesan', 'fresh-consultant' ); ?></label>
-			<textarea id="fc-pesan" name="pesan" rows="3" placeholder="<?php esc_attr_e( 'Tulis pesan Anda', 'fresh-consultant' ); ?>"></textarea>
+			<textarea id="fc-pesan" name="pesan" rows="3" maxlength="1000" placeholder="<?php esc_attr_e( 'Tulis pesan Anda', 'fresh-consultant' ); ?>"></textarea>
 			<p class="fc-field__error" hidden></p>
 		</div>
 

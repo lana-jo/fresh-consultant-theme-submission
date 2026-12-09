@@ -9,6 +9,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+function fresh_disposable_email_rules() {
+	return array(
+		'mailinator.com'    => 'mailinator',   '10minutemail.com'  => '10minute',
+		'guerrillamail.com' => 'guerrilla',    'yopmail.com'       => 'yopmail',
+		'temp-mail.org'     => 'temp-mail',    'throwawaymail.com' => 'throwaway',
+		'getnada.com'       => 'getnada',      'dispostable.com'   => 'dispostable',
+		'sharklasers.com'   => 'sharklasers',  'trashmail.com'     => 'trashmail',
+		'maildrop.cc'       => 'maildrop',     'mailnesia.com'     => 'mailnesia',
+		'tempmail.net'      => 'tempmail',     'fakeinbox.com'     => 'fakeinbox',
+		'spamgourmet.com'   => 'spamgourmet',  'mailcatch.com'     => 'mailcatch',
+		'mintemail.com'     => 'mintemail',
+		'tempinbox.com'     => 'tempinbox',
+	);
+}
+
 /**
  * Deteksi email sementara (sekali pakai) dari domain pengirimnya.
  *
@@ -22,19 +37,7 @@ function fresh_is_disposable_email( $email ) {
 		return false;
 	}
 
-	// Domain blokir beserta token heuristiknya; token kosong berarti hanya blokir domain persis.
-	$rules = array(
-		'mailinator.com'    => 'mailinator',   '10minutemail.com'  => '10minute',
-		'guerrillamail.com' => 'guerrilla',    'yopmail.com'       => 'yopmail',
-		'temp-mail.org'     => '',             'throwawaymail.com' => 'throwaway',
-		'getnada.com'       => 'getnada',      'dispostable.com'   => 'dispostable',
-		'sharklasers.com'   => 'sharklasers',  'trashmail.com'     => 'trashmail',
-		'maildrop.cc'       => 'maildrop',     'mailnesia.com'     => 'mailnesia',
-		'tempmail.net'      => 'tempmail',     'fakeinbox.com'     => 'fakeinbox',
-		'spamgourmet.com'   => 'spamgourmet',  'mailcatch.com'     => 'mailcatch',
-		'mintemail.com'     => 'mintemail',
-		'tempinbox.com'     => 'tempinbox',
-	);
+	$rules = fresh_disposable_email_rules();
 
 	if ( isset( $rules[ $domain ] ) ) {
 		return true;
