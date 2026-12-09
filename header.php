@@ -22,8 +22,8 @@
 			<?php if ( has_custom_logo() ) : ?>
 				<?php the_custom_logo(); ?>
 			<?php else : ?>
-				<a class="fc-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>">
-					<span class="fc-logo__title"><?php bloginfo( 'name' ); ?></span>
+				<a class="fc-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
+					<img class="fc-logo__img" src="<?php echo esc_url( FRESH_URI . '/assets/img/logo-fresh.png' ); ?>" width="68" height="36" alt="<?php bloginfo( 'name' ); ?>">
 				</a>
 			<?php endif; ?>
 		</div>

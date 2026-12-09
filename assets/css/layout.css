@@ -33,6 +33,16 @@
   letter-spacing: -0.5px;
 }
 
+.fc-logo__img {
+  display: block;
+  width: auto;
+  height: 36px;
+}
+
+.fc-logo__img--light {
+  filter: brightness(0) invert(1);
+}
+
 .fc-logo--light .fc-logo__title {
   color: #fff;
 }
