@@ -87,6 +87,7 @@ Bug yang ditemukan saat pengujian dan diperbaiki manual:
 2. **Wizard tidak termuat**: `is_page_template()` tidak cocok untuk template berbasis slug; enqueuing diubah agar selalu dimuat.
 3. **Seed gambar gagal via subprocess**: diganti proses attachment in-process.
 4. **Loop dependensi skrip**: `fresh-main` mendaftar bergantung pada dirinya sendiri menyebabkan timeout; dipetakan ulang dependensinya.
+5. **Ronde audit keamanan, frontend, UI/UX, dan E2E**: validasi wizard tidak berjalan (input tanpa `required`), error server mendarat di langkah tersembunyi, parameter prefill `?pelatihan=` bentrok dengan query var CPT (diganti `fc_daftar`), data pendaftaran tersimpan sebagai post publik (diganti private), nomor referensi sekuensial (diganti token acak `FC-`), kontras teks hero di bawah ambang WCAG (ditambah scrim gelap terukur), focus ring tidak terlihat di latar gelap, dan file CSS dikonsolidasi 10 menjadi 8 dengan enqueue kondisional per halaman.
 
 ## Struktur Folder
 
