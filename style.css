@@ -38,6 +38,10 @@ Tags: custom-menu, custom-logo, education, one-column, responsive-layout
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
 }
