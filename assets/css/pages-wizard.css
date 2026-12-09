@@ -16,7 +16,7 @@
 }
 
 .fc-wizard__side {
-  background: linear-gradient(160deg, var(--fc-navy) 0%, var(--fc-navy-2) 60%, #14357a 100%);
+  background: var(--fc-navy);
   color: #fff;
   padding: 40px 30px;
   position: relative;
