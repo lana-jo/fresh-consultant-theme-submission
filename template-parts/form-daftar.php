@@ -16,19 +16,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 		<div class="fc-field">
 			<label for="fc-nama"><?php esc_html_e( 'Nama Lengkap', 'fresh-consultant' ); ?> <span class="fc-req">*</span></label>
-			<input id="fc-nama" name="nama_lengkap" type="text" placeholder="<?php esc_attr_e( 'Masukkan nama lengkap Anda', 'fresh-consultant' ); ?>" required autocomplete="name">
+			<input id="fc-nama" name="nama_lengkap" type="text" data-validate="name" maxlength="100" placeholder="<?php esc_attr_e( 'Masukkan nama lengkap Anda', 'fresh-consultant' ); ?>" required autocomplete="name">
 			<p class="fc-field__error" hidden></p>
 		</div>
 
 		<div class="fc-field">
 			<label for="fc-perusahaan"><?php esc_html_e( 'Nama Perusahaan', 'fresh-consultant' ); ?> <span class="fc-req">*</span></label>
-			<input id="fc-perusahaan" name="nama_perusahaan" type="text" placeholder="<?php esc_attr_e( 'Masukkan nama perusahaan', 'fresh-consultant' ); ?>" required autocomplete="organization">
+			<input id="fc-perusahaan" name="nama_perusahaan" type="text" data-validate="person" maxlength="120" placeholder="<?php esc_attr_e( 'Masukkan nama perusahaan', 'fresh-consultant' ); ?>" required autocomplete="organization">
 			<p class="fc-field__error" hidden></p>
 		</div>
 
 		<div class="fc-field">
 			<label for="fc-email"><?php esc_html_e( 'Email', 'fresh-consultant' ); ?> <span class="fc-req">*</span></label>
-			<input id="fc-email" name="email" type="email" placeholder="<?php esc_attr_e( 'Masukkan email Anda', 'fresh-consultant' ); ?>" required autocomplete="email">
+			<input id="fc-email" name="email" type="email" data-validate="email" maxlength="254" spellcheck="false" placeholder="<?php esc_attr_e( 'Masukkan email Anda', 'fresh-consultant' ); ?>" required autocomplete="email">
 			<p class="fc-field__error" hidden></p>
 		</div>
 

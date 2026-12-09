@@ -43,50 +43,6 @@
     close.addEventListener('click', dismiss);
   }
 
-  function validateField(field) {
-    var input = $('input, select, textarea', field);
-    if (!input) {
-      return true;
-    }
-    var message = '';
-
-    if (input.hasAttribute('required') && !input.value.trim()) {
-      message = freshData.i18n.required;
-    } else if (input.type === 'email' && input.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value)) {
-      message = freshData.i18n.invalidEmail;
-    } else if (input.name === 'no_hp' && input.value && !/^\+?[0-9]{9,16}$/.test(input.value.replace(/[\s-]/g, ''))) {
-      message = freshData.i18n.invalidPhone;
-    } else if (input.name === 'jumlah_peserta' && input.value) {
-      var jumlah = parseInt(input.value, 10);
-      if (jumlah < 1 || jumlah > 500) {
-        message = freshData.i18n.invalidPeserta;
-      }
-    }
-
-    field.classList.toggle('has-error', Boolean(message));
-    var error = $('.fc-field__error', field);
-    if (message) {
-      if (!error) {
-        error = document.createElement('p');
-        error.className = 'fc-field__error';
-        field.appendChild(error);
-      }
-      error.hidden = false;
-      error.textContent = message;
-      error.id = input.id + '-error';
-      input.setAttribute('aria-invalid', 'true');
-      input.setAttribute('aria-describedby', error.id);
-    } else {
-      if (error) {
-        error.hidden = true;
-        error.textContent = '';
-      }
-      input.removeAttribute('aria-invalid');
-      input.removeAttribute('aria-describedby');
-    }
-    return !message;
-  }
-
   function submitForm(form, options) {
     var button = $('button[type="submit"]', form);
     var original = button.textContent;
@@ -116,7 +72,7 @@
       });
   }
 
-  window.FreshUI = { $: $, $$: $$, toast: toast, validateField: validateField, submitForm: submitForm };
+  window.FreshUI = { $: $, $$: $$, toast: toast, submitForm: submitForm };
 
   function initNav() {
     var toggle = $('#fc-nav-toggle');

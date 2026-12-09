@@ -75,10 +75,11 @@ function fresh_enqueue_assets() {
 	}
 
 	$scripts = array(
-		'fresh-main'    => array( 'assets/js/main.js', array(), true ),
-		'fresh-catalog' => array( 'assets/js/catalog.js', array( 'fresh-main' ), is_front_page() || is_post_type_archive( 'pelatihan' ) ),
-		'fresh-form'    => array( 'assets/js/form.js', array( 'fresh-main' ), is_singular( 'pelatihan' ) ),
-		'fresh-wizard'  => array( 'assets/js/wizard.js', array( 'fresh-main' ), is_page( 'pendaftaran' ) ),
+		'fresh-main'       => array( 'assets/js/main.js', array(), true ),
+		'fresh-validation' => array( 'assets/js/validation.js', array( 'fresh-main' ), true ),
+		'fresh-catalog'    => array( 'assets/js/catalog.js', array( 'fresh-main' ), is_front_page() || is_post_type_archive( 'pelatihan' ) ),
+		'fresh-form'       => array( 'assets/js/form.js', array( 'fresh-validation' ), is_singular( 'pelatihan' ) ),
+		'fresh-wizard'     => array( 'assets/js/wizard.js', array( 'fresh-validation' ), is_page( 'pendaftaran' ) ),
 	);
 
 	foreach ( $scripts as $handle => $config ) {
@@ -108,6 +109,8 @@ function fresh_enqueue_assets() {
 				'invalidEmail'   => __( 'Format email belum benar.', 'fresh-consultant' ),
 				'invalidPhone'   => __( 'No HP harus 9-16 digit angka.', 'fresh-consultant' ),
 				'invalidPeserta' => __( 'Jumlah peserta harus antara 1 dan 500.', 'fresh-consultant' ),
+				'invalidName'    => __( 'Nama hanya boleh berisi huruf.', 'fresh-consultant' ),
+				'disposableEmail' => __( 'Email sementara tidak dapat digunakan. Gunakan email aktif Anda.', 'fresh-consultant' ),
 				'checkStep'      => __( 'Periksa kembali data pada langkah ini.', 'fresh-consultant' ),
 				'checkForm'      => __( 'Periksa kembali data yang belum lengkap.', 'fresh-consultant' ),
 				'successTitle'   => __( 'Pendaftaran Terkirim', 'fresh-consultant' ),
