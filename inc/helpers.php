@@ -170,7 +170,7 @@ function fresh_lokasi_options() {
 	$cities = array();
 	$query  = new WP_Query( array(
 		'post_type'      => 'pelatihan',
-		'posts_per_page' => 100,
+		'posts_per_page' => 12,
 		'no_found_rows'  => true,
 	) );
 

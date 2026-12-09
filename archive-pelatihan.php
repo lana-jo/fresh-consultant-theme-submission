@@ -9,10 +9,12 @@ get_header();
 ?>
 
 <section class="fc-hero fc-hero--compact">
-	<div class="fc-container fc-hero__inner">
-		<p class="fc-hero__kicker"><?php esc_html_e( 'Program Pelatihan', 'fresh-consultant' ); ?></p>
-		<h1 class="fc-hero__title"><?php esc_html_e( 'Kembangkan Kompetensi, Siapkan Diri untuk Tantangan Profesional', 'fresh-consultant' ); ?></h1>
-	</div>
+	<?php
+	get_template_part( 'template-parts/hero', null, array(
+		'kicker' => __( 'Program Pelatihan', 'fresh-consultant' ),
+		'title'  => __( 'Kembangkan Kompetensi, Siapkan Diri untuk Tantangan Profesional', 'fresh-consultant' ),
+	) );
+	?>
 </section>
 
 <?php get_template_part( 'template-parts/filter-bar' ); ?>
