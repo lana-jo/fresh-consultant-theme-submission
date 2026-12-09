@@ -22,6 +22,10 @@
         }
       });
       if (!valid) {
+        var firstInvalid = $('.fc-field.has-error input, .fc-field.has-error textarea', form);
+        if (firstInvalid) {
+          firstInvalid.focus();
+        }
         FreshUI.toast(freshData.i18n.checkForm, 'error');
         return;
       }
@@ -37,6 +41,12 @@
           }
         },
         onError: function (result) {
+          if (result && result.data && result.data.errors) {
+            var first = FreshUI.handleServerError(form, result);
+            if (first) {
+              first.focus();
+            }
+          }
           FreshUI.toast((result && result.data && result.data.message) || freshData.i18n.error, 'error');
         }
       });

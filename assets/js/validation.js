@@ -4,6 +4,9 @@
 (function () {
   'use strict';
 
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var PHONE_RE = /^\+?[0-9]{9,16}$/;
+
   function isDisposableEmail(value) {
     var domain = value.slice(value.lastIndexOf('@') + 1).toLowerCase();
     return (freshData.disposableTokens || []).some(function (token) {
@@ -20,10 +23,10 @@
       return value.replace(/[^A-Za-z0-9@._+-]/g, '').slice(0, 254);
     }
     if (type === 'name') {
-      return value.replace(/[^\p{L}\s.'-]/gu, '').replace(/\s{2,}/g, ' ').slice(0, 100);
+      return value.replace(/[^\p{L}\s.'-]/gu, '').replace(/\s+/g, ' ').slice(0, 100);
     }
     if (type === 'person') {
-      return value.replace(/[^\p{L}\s.'\-0-9&]/gu, '').replace(/\s{2,}/g, ' ').slice(0, 120);
+      return value.replace(/[^\p{L}\s.'\-0-9&()/,]/gu, '').replace(/\s+/g, ' ').slice(0, 120);
     }
     if (type === 'number') {
       return value.replace(/[^0-9]/g, '').slice(0, 3);
@@ -35,18 +38,6 @@
     if (input.hasAttribute('required') && !input.value.trim()) {
       return freshData.i18n.required;
     }
-    if (input.type === 'email' && input.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value)) {
-      return freshData.i18n.invalidEmail;
-    }
-    if (input.name === 'no_hp' && input.value && !/^\+?[0-9]{9,16}$/.test(input.value.replace(/[\s-]/g, ''))) {
-      return freshData.i18n.invalidPhone;
-    }
-    if (input.name === 'jumlah_peserta' && input.value) {
-      var jumlah = parseInt(input.value, 10);
-      if (jumlah < 1 || jumlah > 500) {
-        return freshData.i18n.invalidPeserta;
-      }
-    }
     return '';
   }
 
@@ -56,11 +47,11 @@
     if (!value) {
       return input.hasAttribute('required') ? freshData.i18n.required : '';
     }
-    if (type === 'phone' && !/^\+?[0-9]{9,16}$/.test(value.replace(/[\s-]/g, ''))) {
+    if (type === 'phone' && !PHONE_RE.test(value.replace(/[^0-9+]/g, ''))) {
       return freshData.i18n.invalidPhone;
     }
     if (type === 'email') {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      if (!EMAIL_RE.test(value)) {
         return freshData.i18n.invalidEmail;
       }
       if (isDisposableEmail(value)) {
@@ -91,13 +82,16 @@
       if (!error) {
         error = document.createElement('p');
         error.className = 'fc-field__error';
+        error.setAttribute('aria-live', 'polite');
         field.appendChild(error);
       }
       error.hidden = false;
       error.textContent = message;
-      error.id = input.id + '-error';
+      if (input.id) {
+        error.id = input.id + '-error';
+        input.setAttribute('aria-describedby', error.id);
+      }
       input.setAttribute('aria-invalid', 'true');
-      input.setAttribute('aria-describedby', error.id);
       return false;
     }
     if (error) {
@@ -109,7 +103,39 @@
     return true;
   }
 
+  function handleServerError(form, result) {
+    var firstErrorInput = null;
+    Object.keys(result.data.errors).forEach(function (name) {
+      var input = form.elements[name];
+      if (!input) {
+        return;
+      }
+      var field = input.closest('.fc-field');
+      if (!field) {
+        return;
+      }
+      var error = field.querySelector('.fc-field__error');
+      field.classList.add('has-error');
+      if (error) {
+        error.textContent = result.data.errors[name];
+        error.hidden = false;
+        if (input.id) {
+          error.id = input.id + '-error';
+          input.setAttribute('aria-describedby', error.id);
+        }
+      }
+      input.setAttribute('aria-invalid', 'true');
+      if (!firstErrorInput) {
+        firstErrorInput = input;
+      }
+    });
+    return firstErrorInput;
+  }
+
   function blockKeystrokes(event) {
+    if (event.isComposing) {
+      return;
+    }
     var input = event.target;
     if (!input.getAttribute) {
       return;
@@ -130,6 +156,9 @@
   function bindLiveValidation() {
     document.addEventListener('beforeinput', blockKeystrokes);
     document.addEventListener('input', function (event) {
+      if (event.isComposing) {
+        return;
+      }
       var input = event.target;
       if (!input.getAttribute) {
         return;
@@ -144,7 +173,7 @@
       }
       var field = input.closest('.fc-field');
       var disposable = type === 'email'
-        && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim())
+        && EMAIL_RE.test(input.value.trim())
         && isDisposableEmail(input.value.trim());
       if (field && (field.classList.contains('has-error') || disposable)) {
         validateField(field);
@@ -163,6 +192,7 @@
   }
 
   window.FreshUI.validateField = validateField;
+  window.FreshUI.handleServerError = handleServerError;
 
   document.addEventListener('DOMContentLoaded', bindLiveValidation);
 })();

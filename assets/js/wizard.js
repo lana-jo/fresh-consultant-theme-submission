@@ -170,25 +170,7 @@
   }
 
   function handleServerError(form, result) {
-    var firstErrorInput = null;
-    Object.keys(result.data.errors).forEach(function (name) {
-      var input = form.elements[name];
-      if (input) {
-        var field = input.closest('.fc-field');
-        var error = $('.fc-field__error', field);
-        field.classList.add('has-error');
-        if (error) {
-          error.id = input.id + '-error';
-          error.textContent = result.data.errors[name];
-          error.hidden = false;
-        }
-        input.setAttribute('aria-invalid', 'true');
-        input.setAttribute('aria-describedby', input.id + '-error');
-        if (!firstErrorInput) {
-          firstErrorInput = input;
-        }
-      }
-    });
+    var firstErrorInput = FreshUI.handleServerError(form, result);
     if (firstErrorInput) {
       var stepEl = firstErrorInput.closest('.fc-step');
       if (stepEl) {
