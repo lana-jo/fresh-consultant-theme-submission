@@ -14,6 +14,11 @@
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
+<div class="fc-preloader" id="fc-preloader" aria-hidden="true">
+	<div class="fc-preloader__brand"><?php echo esc_html( get_bloginfo( 'name' ) ); ?></div>
+	<div class="fc-preloader__bar"><span></span></div>
+</div>
+<noscript><style>.fc-preloader{display:none}</style></noscript>
 <a class="fc-skip-link" href="#fc-konten"><?php esc_html_e( 'Lompat ke konten', 'fresh-consultant' ); ?></a>
 
 <header class="fc-header">

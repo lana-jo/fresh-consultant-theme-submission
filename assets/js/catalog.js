@@ -60,13 +60,30 @@
     }
   }
 
+  function renderSkeleton(grid) {
+    grid.setAttribute('aria-busy', 'true');
+    var html = '';
+    for (var i = 0; i < 4; i++) {
+      html += '<div class="fc-skeleton-card">'
+        + '<div class="fc-skeleton-card__media fc-skeleton-line"></div>'
+        + '<div class="fc-skeleton-card__body">'
+        + '<div class="fc-skeleton-line"></div>'
+        + '<div class="fc-skeleton-line"></div>'
+        + '<div class="fc-skeleton-line"></div>'
+        + '</div></div>';
+    }
+    grid.innerHTML = html;
+  }
+
   function loadResults(pages, scrollTarget) {
     if (state.loading) {
       return;
     }
     state.loading = true;
+    var previous = {};
     $$('.fc-grid').forEach(function (grid) {
-      grid.style.opacity = '0.5';
+      previous[grid.getAttribute('data-grid')] = grid.innerHTML;
+      renderSkeleton(grid);
     });
 
     fetch(freshData.ajaxUrl, { method: 'POST', body: collectFilterData(pages), credentials: 'same-origin' })
@@ -81,7 +98,7 @@
           var grid = $('[data-grid="' + key + '"]');
           if (grid) {
             grid.innerHTML = result.data['html_' + key];
-            grid.style.opacity = '1';
+            grid.removeAttribute('aria-busy');
           }
           state.pages[key] = result.data['page_' + key];
           renderPagination(key, result.data['pages_' + key], result.data['page_' + key]);
@@ -96,7 +113,11 @@
       })
       .catch(function () {
         $$('.fc-grid').forEach(function (grid) {
-          grid.style.opacity = '1';
+          var key = grid.getAttribute('data-grid');
+          if (previous[key] !== undefined) {
+            grid.innerHTML = previous[key];
+          }
+          grid.removeAttribute('aria-busy');
         });
         FreshUI.toast(freshData.i18n.error, 'error');
       })

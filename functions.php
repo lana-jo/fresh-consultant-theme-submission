@@ -55,6 +55,7 @@ function fresh_enqueue_assets() {
 		'fresh-style'      => 'style.css',
 		'fresh-layout'     => 'assets/css/layout.css',
 		'fresh-components' => 'assets/css/components.css',
+		'fresh-loading'    => 'assets/css/loading.css',
 		'fresh-responsive' => 'assets/css/responsive.css',
 	);
 

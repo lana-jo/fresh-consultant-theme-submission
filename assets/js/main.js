@@ -51,6 +51,7 @@
     var button = $('button[type="submit"]', form);
     var original = button.textContent;
     button.disabled = true;
+    button.classList.add('is-busy');
     button.textContent = freshData.i18n.sending;
 
     var data = new FormData(form);
@@ -72,6 +73,7 @@
       })
       .finally(function () {
         button.disabled = false;
+        button.classList.remove('is-busy');
         button.textContent = original;
       });
   }
@@ -168,7 +170,32 @@
     });
   }
 
+  function initPreloader() {
+    var preloader = $('#fc-preloader');
+    if (!preloader) {
+      return;
+    }
+    var done = false;
+    function hide() {
+      if (done) {
+        return;
+      }
+      done = true;
+      preloader.classList.add('is-done');
+      setTimeout(function () {
+        preloader.remove();
+      }, 350);
+    }
+    if (document.readyState === 'complete') {
+      hide();
+      return;
+    }
+    window.addEventListener('load', hide);
+    setTimeout(hide, 2500);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    initPreloader();
     initNav();
     initSearchBox();
     initAccordion();

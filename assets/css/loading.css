@@ -1,0 +1,124 @@
+/**
+ * Preloader, skeleton katalog, dan spinner tombol.
+ */
+
+.fc-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: #fff;
+  animation: fc-preloader-autohide 0.3s ease-out 3s forwards;
+}
+
+.fc-preloader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease-out, visibility 0.25s ease-out;
+}
+
+.fc-preloader__brand {
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  color: var(--fc-ink);
+}
+
+.fc-preloader__bar {
+  width: 160px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--fc-border);
+  overflow: hidden;
+}
+
+.fc-preloader__bar span {
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--fc-primary);
+  animation: fc-preloader-slide 1s ease-in-out infinite;
+}
+
+@keyframes fc-preloader-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(350%); }
+}
+
+@keyframes fc-preloader-autohide {
+  to { opacity: 0; visibility: hidden; }
+}
+
+.fc-skeleton-card {
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius-lg);
+  background: #fff;
+  overflow: hidden;
+}
+
+.fc-skeleton-card__media {
+  height: 180px;
+}
+
+.fc-skeleton-card__body {
+  padding: 20px;
+  display: grid;
+  gap: 10px;
+}
+
+.fc-skeleton-card__body .fc-skeleton-line:nth-child(1) { width: 70%; }
+.fc-skeleton-card__body .fc-skeleton-line:nth-child(2) { width: 45%; }
+.fc-skeleton-card__body .fc-skeleton-line:nth-child(3) { width: 90%; }
+
+.fc-skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+  position: relative;
+  overflow: hidden;
+  background: #eef2f7;
+}
+
+.fc-skeleton-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  animation: fc-skeleton-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes fc-skeleton-shimmer {
+  to { transform: translateX(100%); }
+}
+
+.fc-btn.is-busy::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  display: inline-block;
+  vertical-align: -2px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: fc-spin 0.7s linear infinite;
+}
+
+@keyframes fc-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-preloader {
+    animation: none;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
