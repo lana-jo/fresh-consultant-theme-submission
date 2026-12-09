@@ -17,11 +17,7 @@
 
 .fc-btn--primary { background: var(--fc-primary); color: #fff; }
 
-.fc-btn--primary:hover { background: var(--fc-primary-dark); color: #fff; }
-
 .fc-btn--ghost { background: #fff; color: var(--fc-ink); border-color: var(--fc-border); }
-
-.fc-btn--ghost:hover { border-color: var(--fc-primary); color: var(--fc-primary); }
 
 .fc-btn--block { width: 100%; }
 
@@ -87,8 +83,6 @@
 
 .fc-card__title a { color: var(--fc-ink); }
 
-.fc-card__title a:hover { color: var(--fc-primary); }
-
 .fc-card__meta { margin: 0; font-size: 12.5px; color: var(--fc-muted); }
 
 .fc-card__date {
@@ -131,7 +125,6 @@
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.fc-page:hover,
 .fc-page.is-active { background: var(--fc-primary); border-color: var(--fc-primary); color: #fff; }
 
 /* Formulir */
@@ -215,12 +208,19 @@
   box-shadow: var(--fc-shadow-lg);
   padding: 14px 16px;
   font-size: 14px;
-  animation: fc-toast-in 0.3s ease;
+  opacity: 0;
+  transform: translateX(24px);
 }
 
 .fc-toast--success { border-left-color: var(--fc-success); }
 
 .fc-toast--error { border-left-color: var(--fc-danger); }
+
+.fc-toast.is-in {
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
 
 .fc-toast__close {
   margin-left: auto;
@@ -231,17 +231,17 @@
   line-height: 1;
 }
 
-@keyframes fc-toast-in {
-  from {
-    opacity: 0;
-    transform: translateX(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+.fc-toast.is-leaving {
+  opacity: 0;
+  transform: translateX(24px);
+  transition: opacity 0.18s cubic-bezier(0.7, 0, 0.84, 0), transform 0.18s cubic-bezier(0.7, 0, 0.84, 0);
 }
 
-.fc-toast.is-leaving { opacity: 0; transform: translateX(20px); transition: opacity 0.25s ease, transform 0.25s ease; }
+}
 
+@media (hover: hover) and (pointer: fine) {
+  .fc-btn--primary:hover { background: var(--fc-primary-dark); color: #fff; }
+  .fc-btn--ghost:hover { border-color: var(--fc-primary); color: var(--fc-primary); }
+  .fc-card__title a:hover { color: var(--fc-primary); }
+  .fc-page:hover { background: var(--fc-primary); border-color: var(--fc-primary); color: #fff; }
 }

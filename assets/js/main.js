@@ -34,13 +34,17 @@
 
     function dismiss() {
       clearTimeout(timer);
+      element.classList.remove('is-in');
       element.classList.add('is-leaving');
       setTimeout(function () {
         element.remove();
-      }, 260);
+      }, 200);
     }
 
     close.addEventListener('click', dismiss);
+    requestAnimationFrame(function () {
+      element.classList.add('is-in');
+    });
   }
 
   function submitForm(form, options) {
@@ -72,7 +76,12 @@
       });
   }
 
-  window.FreshUI = { $: $, $$: $$, toast: toast, submitForm: submitForm };
+  function scrollTo(el, block) {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: block || 'start' });
+  }
+
+  window.FreshUI = { $: $, $$: $$, toast: toast, submitForm: submitForm, scrollTo: scrollTo };
 
   function initNav() {
     var toggle = $('#fc-nav-toggle');

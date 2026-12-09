@@ -43,7 +43,6 @@
   transition: transform 0.25s ease;
 }
 
-.fc-nav__list a:hover::after,
 .fc-nav__list .current-menu-item > a::after { transform: scaleX(1); }
 
 .fc-header__actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
@@ -63,8 +62,6 @@
   color: var(--fc-ink);
   transition: background 0.2s ease, color 0.2s ease;
 }
-
-.fc-searchbox__toggle:hover { background: var(--fc-primary-soft); color: var(--fc-primary); }
 
 .fc-searchbox__form {
   position: absolute;
@@ -191,8 +188,6 @@
   transition: color 0.2s ease, transform 0.2s ease;
 }
 
-.fc-footer__links a:hover { color: #fff; transform: translateX(6px); }
-
 .fc-contact-line {
   display: flex;
   gap: 14px;
@@ -241,9 +236,14 @@
   align-items: center;
   justify-content: center;
   font-size: 17px;
-  transition: background 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
-.fc-socials a:hover { background: var(--fc-primary-dark); color: #fff; }
+}
 
+@media (hover: hover) and (pointer: fine) {
+  .fc-nav__list a:hover::after { transform: scaleX(1); }
+  .fc-searchbox__toggle:hover { background: var(--fc-primary-soft); color: var(--fc-primary); }
+  .fc-footer__links a:hover { color: #fff; transform: translateX(6px); }
+  .fc-socials a:hover { background: var(--fc-primary-dark); color: #fff; }
 }

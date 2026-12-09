@@ -90,7 +90,7 @@
         if (scrollTarget) {
           var section = $('[data-section="' + scrollTarget + '"]');
           if (section) {
-            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            FreshUI.scrollTo(section);
           }
         }
       })

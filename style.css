@@ -59,8 +59,6 @@ img { max-width: 100%; display: block; }
 
 a { color: var(--fc-primary); text-decoration: none; }
 
-a:hover { color: var(--fc-primary-dark); }
-
 button,
 input,
 select,
@@ -138,4 +136,8 @@ ul { margin: 0; padding: 0; list-style: none; }
   }
 }
 
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a:hover { color: var(--fc-primary-dark); }
 }

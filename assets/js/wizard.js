@@ -57,7 +57,7 @@
     updateProgress();
     var wizard = $('#fc-wizard-form');
     if (wizard) {
-      wizard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      FreshUI.scrollTo(wizard);
     }
     if (active) {
       var input = $('input, select, textarea', active);
@@ -154,7 +154,7 @@
       meta.hidden = true;
     }
     body.insertBefore(panel, form);
-    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    FreshUI.scrollTo(panel, 'center');
   }
 
   function goNext(form) {

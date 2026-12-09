@@ -82,6 +82,18 @@
 .fc-success {
   text-align: center;
   padding: 28px 8px 12px;
+  animation: fc-success-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fc-success-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .fc-success__icon {
@@ -123,7 +135,7 @@
   padding: 0;
   margin: 0;
   display: none;
-  animation: fc-step-in 0.35s ease;
+  animation: fc-step-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .fc-step.is-active {
