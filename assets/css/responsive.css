@@ -156,4 +156,16 @@
   .fc-card {
     flex-direction: row;
   }
+
+  .fc-table th,
+  .fc-table td {
+    padding: 10px 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .fc-progress__meta {
+    flex-direction: column;
+    gap: 2px;
+  }
 }

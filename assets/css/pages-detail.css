@@ -74,6 +74,10 @@
   padding-bottom: 56px;
 }
 
+.fc-detail-layout > * {
+  min-width: 0;
+}
+
 .fc-detail-block {
   margin-bottom: 44px;
   scroll-margin-top: 150px;
@@ -93,7 +97,7 @@
 .fc-table-wrap {
   border: 1px solid var(--fc-border);
   border-radius: var(--fc-radius);
-  overflow: hidden;
+  overflow-x: auto;
 }
 
 .fc-table {
