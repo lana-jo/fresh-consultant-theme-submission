@@ -103,6 +103,65 @@
     summary.innerHTML = html;
   }
 
+  function showSuccess(form, data) {
+    var body = form.closest('.fc-wizard__body');
+    if (!body) {
+      return;
+    }
+
+    var panel = document.createElement('div');
+    panel.className = 'fc-success';
+    panel.setAttribute('role', 'status');
+
+    var icon = document.createElement('div');
+    icon.className = 'fc-success__icon';
+    icon.innerHTML =
+      '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
+
+    var title = document.createElement('h2');
+    title.className = 'fc-success__title';
+    title.textContent = 'Pendaftaran Terkirim';
+
+    var text = document.createElement('p');
+    text.className = 'fc-success__text';
+    text.textContent = (data && data.message) || '';
+
+    panel.appendChild(icon);
+    panel.appendChild(title);
+    panel.appendChild(text);
+
+    if (data && data.referensi) {
+      var ref = document.createElement('p');
+      ref.className = 'fc-success__ref';
+      ref.appendChild(document.createTextNode('Nomor referensi: '));
+      var code = document.createElement('strong');
+      code.textContent = '#' + data.referensi;
+      ref.appendChild(code);
+      panel.appendChild(ref);
+    }
+
+    var actions = document.createElement('p');
+    actions.className = 'fc-success__actions';
+    var link = document.createElement('a');
+    link.className = 'fc-btn fc-btn--primary';
+    link.href = freshData.homeUrl;
+    link.textContent = 'Kembali ke Katalog';
+    actions.appendChild(link);
+    panel.appendChild(actions);
+
+    form.hidden = true;
+    var progress = body.querySelector('.fc-progress');
+    var meta = body.querySelector('.fc-progress__meta');
+    if (progress) {
+      progress.hidden = true;
+    }
+    if (meta) {
+      meta.hidden = true;
+    }
+    body.insertBefore(panel, form);
+    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
   function initWizard() {
     var form = $('#fc-wizard-form');
     if (!form) {
@@ -151,9 +210,8 @@
         })
         .then(function (result) {
           if (result && result.success) {
+            showSuccess(form, result.data);
             toast(result.data.message, 'success');
-            form.reset();
-            goToStep(1);
           } else if (result && result.data && result.data.errors) {
             Object.keys(result.data.errors).forEach(function (name) {
               var input = form.elements[name];

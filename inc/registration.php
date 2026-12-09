@@ -107,7 +107,8 @@ function fresh_ajax_submit_pendaftaran() {
 	fresh_send_notifikasi_admin( $data );
 
 	wp_send_json_success( array(
-		'message' => __( 'Pendaftaran berhasil dikirim. Tim kami akan menghubungi Anda.', 'fresh-consultant' ),
+		'message'   => __( 'Pendaftaran berhasil dikirim. Tim kami akan menghubungi Anda.', 'fresh-consultant' ),
+		'referensi' => $post_id,
 	) );
 }
 add_action( 'wp_ajax_fc_submit_pendaftaran', 'fresh_ajax_submit_pendaftaran' );
