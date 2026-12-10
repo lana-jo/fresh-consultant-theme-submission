@@ -115,8 +115,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fc-preloader {
+  .fc-preloader,
+  .fc-preloader__bar span,
+  .fc-skeleton-line::after,
+  .fc-btn.is-busy::before {
     animation: none;
+  }
+
+  .fc-preloader {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;

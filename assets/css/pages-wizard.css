@@ -202,3 +202,10 @@
 }
 
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-success,
+  .fc-step {
+    animation: none;
+  }
+}
