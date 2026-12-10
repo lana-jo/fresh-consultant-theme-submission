@@ -21,7 +21,7 @@ Format mengikuti Keep a Changelog; urutan mengikuti riwayat commit.
 - Validasi berlapis di peramban: masking live per field, batas karakter, deteksi email sementara, pembatasan ketik angka realtime.
 - Preloader halaman, skeleton katalog, dan spinner tombol kirim.
 - Template `search.php`, `page.php`, dan hero bersama untuk beranda + arsip.
-- Font Inter via Google Fonts dengan preconnect.
+- Font Inter variable di-hosting lokal (preload di `wp_head`, tanpa request ke Google Fonts).
 
 ### Perbaikan
 
@@ -30,7 +30,7 @@ Format mengikuti Keep a Changelog; urutan mengikuti riwayat commit.
 - Aksesibilitas: kontras hero dan pesan error memenuhi WCAG AA (terukur), focus ring dua lapis terlihat di semua latar, tap target minimal 44px, atribut aria pada error/paginasi/progress, navigasi penuh keyboard.
 - CSS dikonsolidasi dari 10 menjadi 8 file dengan enqueue kondisional per halaman (homepage memuat 5 stylesheet, sebelumnya 10).
 - Layout layar kecil (425px ke bawah sampai 320px) tanpa overflow horizontal.
-- Toast interruptible, easing sesuai budget animasi, semua animasi menghormati `prefers-reduced-motion`.
+- Toast interruptible, easing sesuai budget animasi; skeleton, spinner, dan animasi wizard ikut berhenti saat `prefers-reduced-motion: reduce`.
 
 ### Dokumentasi
 
