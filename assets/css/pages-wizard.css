@@ -13,7 +13,7 @@
 .fc-wizard {
   display: grid;
   grid-template-columns: 320px 1fr;
-  background: #fff;
+  background: var(--fc-white);
   border-radius: var(--fc-radius-lg);
   overflow: hidden;
   box-shadow: var(--fc-shadow-lg);
@@ -21,13 +21,13 @@
 
 .fc-wizard__side {
   background: var(--fc-navy);
-  color: #fff;
+  color: var(--fc-white);
   padding: 40px 30px;
   position: relative;
 }
 
 .fc-wizard__side h1 {
-  color: #fff;
+  color: var(--fc-white);
   font-size: 30px;
   font-weight: 800;
 }
@@ -129,6 +129,9 @@
 .fc-success__ref strong {
   color: var(--fc-ink);
 }
+
+/* Baris aksi panel sukses (wizard.js). */
+.fc-success__actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
 .fc-step {
   border: 0;

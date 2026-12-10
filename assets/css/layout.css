@@ -1,4 +1,8 @@
-/* Kerangka situs: header, navigasi, pencarian, kontainer, section, footer. */
+/**
+ * Kerangka situs: header, navigasi, pencarian, kontainer, section, footer.
+ *
+ * Source file: digabung oleh scripts/build-css.py ke assets/css/fresh.min.css.
+ */
 
 @layer fc-base {
 
@@ -6,7 +10,7 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: #fff;
+  background: var(--fc-white);
   border-bottom: 1px solid var(--fc-border);
 }
 
@@ -22,13 +26,7 @@
 
 .fc-nav__list { display: flex; align-items: center; gap: 26px; }
 
-.fc-nav__list a {
-  color: var(--fc-ink);
-  font-weight: 500;
-  font-size: 15px;
-  padding: 6px 0;
-  position: relative;
-}
+.fc-nav__list a { color: var(--fc-ink); font-weight: 500; font-size: 15px; padding: 6px 0; position: relative; }
 
 .fc-nav__list a::after {
   content: "";
@@ -54,7 +52,7 @@
   height: 44px;
   border-radius: 50%;
   border: 1px solid var(--fc-border);
-  background: #fff;
+  background: var(--fc-white);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -69,15 +67,13 @@
   top: calc(100% + 10px);
   display: flex;
   gap: 8px;
-  background: #fff;
+  background: var(--fc-white);
   border: 1px solid var(--fc-border);
   border-radius: 12px;
   padding: 10px;
   box-shadow: var(--fc-shadow-lg);
   width: min(320px, 86vw);
 }
-
-.fc-searchbox__form[hidden] { display: none; }
 
 .fc-searchbox__form input[type="search"] { flex: 1; border: 1px solid var(--fc-border); border-radius: 8px; padding: 8px 12px; }
 
@@ -89,7 +85,7 @@
   height: 44px;
   border: 1px solid var(--fc-border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--fc-white);
   align-items: center;
   justify-content: center;
 }
@@ -134,7 +130,7 @@
 }
 
 .fc-footer__company {
-  color: #fff;
+  color: var(--fc-white);
   font-size: 17px;
   font-weight: 700;
   margin: 22px 0 14px;
@@ -150,7 +146,7 @@
 
 .fc-badge-org {
   display: inline-block;
-  background: #fff;
+  background: var(--fc-white);
   color: var(--fc-navy);
   font-weight: 800;
   font-size: 12px;
@@ -164,7 +160,7 @@
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--fc-white);
   color: var(--fc-navy);
   font-weight: 800;
   font-size: 10px;
@@ -176,7 +172,7 @@
 }
 
 .fc-footer__nav h3,
-.fc-footer__help h3 { color: #fff; font-size: 17px; margin-bottom: 18px; }
+.fc-footer__help h3 { color: var(--fc-white); font-size: 17px; margin-bottom: 18px; }
 
 .fc-footer__links li + li { margin-top: 2px; }
 
@@ -197,14 +193,14 @@
   margin-bottom: 20px;
 }
 
-.fc-contact-line strong { color: #fff; font-size: 15px; }
+.fc-contact-line strong { color: var(--fc-white); font-size: 15px; }
 
 .fc-contact-line__icon {
   width: 40px;
   height: 40px;
   border-radius: 50%;
   background: var(--fc-primary);
-  color: #fff;
+  color: var(--fc-white);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -223,27 +219,10 @@
 }
 
 .fc-footer__bottom p { margin: 0; }
-
-.fc-socials { display: flex; gap: 10px; }
-
-.fc-socials a {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--fc-primary);
-  color: #fff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 17px;
-  transition: background 0.2s ease, color 0.2s ease;
-}
-
 }
 
 @media (hover: hover) and (pointer: fine) {
   .fc-nav__list a:hover::after { transform: scaleX(1); }
   .fc-searchbox__toggle:hover { background: var(--fc-primary-soft); color: var(--fc-primary); }
-  .fc-footer__links a:hover { color: #fff; transform: translateX(6px); }
-  .fc-socials a:hover { background: var(--fc-primary-dark); color: #fff; }
+  .fc-footer__links a:hover { color: var(--fc-white); transform: translateX(6px); }
 }

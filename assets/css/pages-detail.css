@@ -4,7 +4,7 @@
 
 .fc-detail-hero {
   padding: 48px 0;
-  background: #fff;
+  background: var(--fc-white);
 }
 
 .fc-detail-hero__inner {
@@ -66,7 +66,7 @@
 
 .fc-tabs {
   border-bottom: 1px solid var(--fc-border);
-  background: #fff;
+  background: var(--fc-white);
   position: sticky;
   top: calc(var(--fc-header-h) + 1px);
   z-index: 20;
@@ -125,7 +125,7 @@
 
 .fc-table thead {
   background: var(--fc-navy);
-  color: #fff;
+  color: var(--fc-white);
 }
 
 .fc-table th,
@@ -147,7 +147,7 @@
 .fc-accordion__item {
   border: 1px solid var(--fc-border);
   border-radius: var(--fc-radius);
-  background: #fff;
+  background: var(--fc-white);
   margin-bottom: 12px;
   overflow: hidden;
 }
@@ -165,6 +165,11 @@
   text-align: left;
 }
 
+/* Fokus pakai ring inset supaya tidak terpotong overflow:hidden pada item. */
+.fc-accordion__toggle:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--fc-primary);
+}
+
 .fc-accordion__toggle .fc-icon { transition: transform 0.25s ease; }
 
 .fc-accordion__item.is-open .fc-accordion__toggle .fc-icon { transform: rotate(180deg); }
@@ -172,10 +177,14 @@
 .fc-accordion__panel {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.3s ease;
+  visibility: hidden;
+  transition: grid-template-rows 0.3s ease, visibility 0.3s ease;
 }
 
-.fc-accordion__item.is-open .fc-accordion__panel { grid-template-rows: 1fr; }
+.fc-accordion__item.is-open .fc-accordion__panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
 
 .fc-accordion__panel-inner { min-height: 0; overflow: hidden; }
 

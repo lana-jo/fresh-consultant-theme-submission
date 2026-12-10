@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'FRESH_VERSION', '1.0.0' );
+define( 'FRESH_VERSION', '1.1.0' );
 define( 'FRESH_DIR', get_template_directory() );
 define( 'FRESH_URI', get_template_directory_uri() );
 
@@ -44,20 +44,10 @@ function fresh_enqueue_style( $handle, $path, $deps = array() ) {
  * Enqueue stylesheet dan script tema secara kondisional.
  */
 function fresh_enqueue_assets() {
-	fresh_enqueue_style( 'fresh-fonts', 'assets/css/fonts.css', array() );
-
-	$base_styles = array(
-		'fresh-style'      => 'style.css',
-		'fresh-layout'     => 'assets/css/layout.css',
-		'fresh-components' => 'assets/css/components.css',
-		'fresh-loading'    => 'assets/css/loading.css',
-		'fresh-responsive' => 'assets/css/responsive.css',
-	);
-
-	foreach ( $base_styles as $handle => $path ) {
-		$deps = 'fresh-style' === $handle ? array( 'fresh-fonts' ) : array( 'fresh-style' );
-		fresh_enqueue_style( $handle, $path, $deps );
-	}
+	// fresh.min.css adalah hasil build scripts/build-css.py dari
+	// assets/css/tokens.css + layout.css + components.css + loading.css.
+	fresh_enqueue_style( 'fresh-base', 'assets/css/fresh.min.css', array() );
+	fresh_enqueue_style( 'fresh-responsive', 'assets/css/responsive.css', array( 'fresh-base' ) );
 
 	$page_styles = array(
 		'fresh-pages-home'   => array( 'assets/css/pages-home.css', is_front_page() || is_post_type_archive( 'pelatihan' ) || is_404() ),
@@ -68,13 +58,15 @@ function fresh_enqueue_assets() {
 
 	foreach ( $page_styles as $handle => $config ) {
 		if ( $config[1] ) {
-			fresh_enqueue_style( $handle, $config[0], array( 'fresh-style' ) );
+			fresh_enqueue_style( $handle, $config[0], array( 'fresh-base' ) );
 		}
 	}
 
+	$is_form_page = is_singular( 'pelatihan' ) || is_page( 'pendaftaran' );
+
 	$scripts = array(
 		'fresh-main'       => array( 'assets/js/main.js', array(), true ),
-		'fresh-validation' => array( 'assets/js/validation.js', array( 'fresh-main' ), true ),
+		'fresh-validation' => array( 'assets/js/validation.js', array( 'fresh-main' ), $is_form_page ),
 		'fresh-catalog'    => array( 'assets/js/catalog.js', array( 'fresh-main' ), is_front_page() || is_post_type_archive( 'pelatihan' ) ),
 		'fresh-form'       => array( 'assets/js/form.js', array( 'fresh-validation' ), is_singular( 'pelatihan' ) ),
 		'fresh-wizard'     => array( 'assets/js/wizard.js', array( 'fresh-validation' ), is_page( 'pendaftaran' ) ),
@@ -84,13 +76,55 @@ function fresh_enqueue_assets() {
 		if ( ! $config[2] ) {
 			continue;
 		}
+		$file = FRESH_DIR . '/' . $config[0];
 		wp_enqueue_script(
 			$handle,
 			FRESH_URI . '/' . $config[0],
 			$config[1],
-			(string) filemtime( FRESH_DIR . '/' . $config[0] ),
+			file_exists( $file ) ? (string) filemtime( $file ) : FRESH_VERSION,
 			true
 		);
+	}
+
+	// i18n inti dipakai di semua halaman; i18n form/wizard hanya di halaman form.
+	$i18n = array(
+		'error'          => __( 'Terjadi kendala jaringan. Coba lagi sebentar.', 'fresh-consultant' ),
+		'page'           => __( 'Halaman', 'fresh-consultant' ),
+		'prevPage'       => __( 'Halaman sebelumnya', 'fresh-consultant' ),
+		'nextPage'       => __( 'Halaman berikutnya', 'fresh-consultant' ),
+		'closeToast'     => __( 'Tutup', 'fresh-consultant' ),
+		'resultsFound'   => __( '%1$d pelatihan ditemukan.', 'fresh-consultant' ),
+		'timeout'        => __( 'Koneksi lambat. Coba lagi.', 'fresh-consultant' ),
+	);
+
+	if ( $is_form_page ) {
+		$i18n = array_merge( $i18n, array(
+			'sending'        => __( 'Mengirim...', 'fresh-consultant' ),
+			'successAgain'   => __( 'Daftar lagi', 'fresh-consultant' ),
+			'required'       => __( 'Bagian ini wajib diisi.', 'fresh-consultant' ),
+			'invalidEmail'   => __( 'Format email belum benar. Contoh: nama@perusahaan.com', 'fresh-consultant' ),
+			'invalidPhone'   => __( 'Nomor HP harus 9-16 digit angka.', 'fresh-consultant' ),
+			'invalidPeserta' => __( 'Jumlah peserta harus antara 1 dan 500.', 'fresh-consultant' ),
+			'invalidName'    => __( 'Nama hanya boleh berisi huruf, titik, apostrof, dan tanda hubung.', 'fresh-consultant' ),
+			'checkStep'      => __( 'Periksa kembali data pada langkah ini.', 'fresh-consultant' ),
+			'checkForm'      => __( 'Periksa kembali data yang belum lengkap.', 'fresh-consultant' ),
+			'successTitle'   => __( 'Pendaftaran Terkirim', 'fresh-consultant' ),
+			'successCta'     => __( 'Kembali ke Katalog', 'fresh-consultant' ),
+			'refLabel'       => __( 'Nomor referensi', 'fresh-consultant' ),
+			'stepOf'         => __( 'Langkah %1$d dari %2$d', 'fresh-consultant' ),
+			'stepNames'      => array(
+				1 => __( 'Kebutuhan Pelatihan', 'fresh-consultant' ),
+				2 => __( 'Data Pribadi', 'fresh-consultant' ),
+				3 => __( 'Konfirmasi', 'fresh-consultant' ),
+			),
+			'summaryJudul'      => __( 'Judul Pelatihan', 'fresh-consultant' ),
+			'summaryPeserta'    => __( 'Jumlah Peserta', 'fresh-consultant' ),
+			'summaryPerusahaan' => __( 'Nama Perusahaan', 'fresh-consultant' ),
+			'summaryNama'       => __( 'Nama Lengkap', 'fresh-consultant' ),
+			'summaryJabatan'    => __( 'Jabatan', 'fresh-consultant' ),
+			'summaryEmail'      => __( 'Email', 'fresh-consultant' ),
+			'summaryPhone'      => __( 'No HP', 'fresh-consultant' ),
+		) );
 	}
 
 	wp_localize_script(
@@ -99,41 +133,8 @@ function fresh_enqueue_assets() {
 		array(
 			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 			'nonce'   => wp_create_nonce( 'fc_ajax' ),
-			'i18n'    => array(
-				'empty'          => __( 'Belum ada pelatihan yang cocok dengan filter.', 'fresh-consultant' ),
-				'error'          => __( 'Terjadi kendala jaringan. Coba lagi sebentar.', 'fresh-consultant' ),
-				'sending'        => __( 'Mengirim...', 'fresh-consultant' ),
-				'required'       => __( 'Bagian ini wajib diisi.', 'fresh-consultant' ),
-				'invalidEmail'   => __( 'Format email belum benar. Contoh: nama@perusahaan.com', 'fresh-consultant' ),
-				'invalidPhone'   => __( 'Nomor HP harus 9-16 digit angka.', 'fresh-consultant' ),
-				'invalidPeserta' => __( 'Jumlah peserta harus antara 1 dan 500.', 'fresh-consultant' ),
-				'invalidName'    => __( 'Nama hanya boleh berisi huruf, titik, apostrof, dan tanda hubung.', 'fresh-consultant' ),
-				'disposableEmail' => __( 'Email sementara tidak dapat digunakan. Gunakan email aktif Anda.', 'fresh-consultant' ),
-				'checkStep'      => __( 'Periksa kembali data pada langkah ini.', 'fresh-consultant' ),
-				'checkForm'      => __( 'Periksa kembali data yang belum lengkap.', 'fresh-consultant' ),
-				'successTitle'   => __( 'Pendaftaran Terkirim', 'fresh-consultant' ),
-				'successCta'     => __( 'Kembali ke Katalog', 'fresh-consultant' ),
-				'refLabel'       => __( 'Nomor referensi', 'fresh-consultant' ),
-				'stepOf'         => __( 'Langkah %1$d dari %2$d', 'fresh-consultant' ),
-				'stepNames'      => array(
-					1 => __( 'Kebutuhan Pelatihan', 'fresh-consultant' ),
-					2 => __( 'Data Pribadi', 'fresh-consultant' ),
-					3 => __( 'Konfirmasi', 'fresh-consultant' ),
-				),
-				'page'           => __( 'Halaman', 'fresh-consultant' ),
-				'prevPage'       => __( 'Halaman sebelumnya', 'fresh-consultant' ),
-				'nextPage'       => __( 'Halaman berikutnya', 'fresh-consultant' ),
-				'closeToast'     => __( 'Tutup', 'fresh-consultant' ),
-				'summaryJudul'      => __( 'Judul Pelatihan', 'fresh-consultant' ),
-				'summaryPeserta'    => __( 'Jumlah Peserta', 'fresh-consultant' ),
-				'summaryPerusahaan' => __( 'Nama Perusahaan', 'fresh-consultant' ),
-				'summaryNama'       => __( 'Nama Lengkap', 'fresh-consultant' ),
-				'summaryJabatan'    => __( 'Jabatan', 'fresh-consultant' ),
-				'summaryEmail'      => __( 'Email', 'fresh-consultant' ),
-				'summaryPhone'      => __( 'No HP', 'fresh-consultant' ),
-			),
+			'i18n'    => $i18n,
 			'homeUrl' => home_url( '/' ),
-			'disposableTokens' => array_values( array_filter( array_unique( fresh_disposable_email_rules() ) ) ),
 		)
 	);
 }

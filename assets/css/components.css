@@ -1,4 +1,8 @@
-/* Komponen inti: tombol, grid, kartu, badge, pagination, formulir, toast. */
+/**
+ * Komponen inti: tombol, grid, kartu, badge, pagination, formulir, toast.
+ *
+ * Source file: digabung oleh scripts/build-css.py ke assets/css/fresh.min.css.
+ */
 
 @layer fc-base {
 
@@ -15,9 +19,9 @@
   transition: background 0.2s ease, color 0.2s ease;
 }
 
-.fc-btn--primary { background: var(--fc-primary); color: #fff; }
+.fc-btn--primary { background: var(--fc-primary); color: var(--fc-white); }
 
-.fc-btn--ghost { background: #fff; color: var(--fc-ink); border-color: var(--fc-border); }
+.fc-btn--ghost { background: var(--fc-white); color: var(--fc-ink); border-color: var(--fc-border); }
 
 .fc-btn--block { width: 100%; }
 
@@ -25,14 +29,10 @@
 
 .fc-link { font-weight: 600; }
 
-.fc-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-}
+.fc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 
 .fc-card {
-  background: #fff;
+  background: var(--fc-white);
   border-radius: var(--fc-radius-lg);
   box-shadow: var(--fc-shadow);
   overflow: hidden;
@@ -42,34 +42,13 @@
   padding: 14px;
 }
 
-.fc-card__thumb {
-  width: 96px;
-  flex: none;
-  border-radius: var(--fc-radius);
-  overflow: hidden;
-}
+.fc-card__thumb { width: 96px; flex: none; border-radius: var(--fc-radius); overflow: hidden; }
 
 .fc-card__thumb img { width: 100%; height: 100%; object-fit: cover; }
 
-.fc-badge {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  z-index: 1;
-  background: var(--fc-primary);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 3px 9px;
-  border-radius: 999px;
-}
+.fc-badge { position: absolute; top: 8px; left: 8px; z-index: 1; background: var(--fc-primary); color: var(--fc-white); font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
 
-.fc-card__body {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
+.fc-card__body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 
 .fc-card__title {
   font-size: 15px;
@@ -97,12 +76,15 @@
 .fc-empty {
   grid-column: 1 / -1;
   color: var(--fc-muted);
-  background: #fff;
+  background: var(--fc-white);
   border: 1px dashed var(--fc-border);
   padding: 28px;
   border-radius: var(--fc-radius);
   text-align: center;
 }
+
+/* Tombol "Hapus filter" pada empty state: gaya ghost, sentuh minimal 44px. */
+.fc-empty__reset { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 9px 22px; border: 1px solid var(--fc-border); border-radius: 999px; background: var(--fc-white); color: var(--fc-ink); font-weight: 600; font-size: 15px; transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
 
 .fc-pagination {
   display: flex;
@@ -116,7 +98,7 @@
   height: 40px;
   border-radius: 50%;
   border: 1px solid var(--fc-border);
-  background: #fff;
+  background: var(--fc-white);
   color: var(--fc-ink);
   display: inline-flex;
   align-items: center;
@@ -125,18 +107,16 @@
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.fc-page.is-active { background: var(--fc-primary); border-color: var(--fc-primary); color: #fff; }
+.fc-page.is-active { background: var(--fc-primary); border-color: var(--fc-primary); color: var(--fc-white); }
+
+/* Elipsis pemisah halaman: penanda, bukan kontrol interaktif. */
+.fc-page--dots { border-color: transparent; background: none; color: var(--fc-muted); cursor: default; }
 
 /* Formulir */
 
 .fc-field { margin-bottom: 16px; }
 
-.fc-field label {
-  display: block;
-  font-weight: 600;
-  font-size: 14px;
-  margin-bottom: 7px;
-}
+.fc-field label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 7px; }
 
 .fc-req { color: var(--fc-danger); }
 
@@ -147,7 +127,7 @@
   border: 1px solid var(--fc-border);
   border-radius: 999px;
   padding: 12px 18px;
-  background: #fff;
+  background: var(--fc-white);
   color: var(--fc-ink);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -157,7 +137,7 @@
 .fc-field input:focus,
 .fc-field select:focus,
 .fc-field textarea:focus {
-  outline: none;
+  outline: 2px solid transparent;
   border-color: var(--fc-primary);
   box-shadow: inset 0 0 0 1px var(--fc-primary), var(--fc-focus-ring);
 }
@@ -168,21 +148,26 @@
 
 .fc-field__error { color: var(--fc-danger); font-size: 12.5px; margin: 6px 0 0; }
 
-.fc-honey {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
+.fc-honey { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+/* Checkbox persetujuan: baris flex, kotak tetap 18px walau label dibungkus
+   .fc-field yang melebarikan input jadi 100%. */
+.fc-consent,
+.fc-field .fc-consent { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 18px; font-size: 14px; font-weight: 400; }
+
+.fc-consent input,
+.fc-field .fc-consent input { width: 18px; height: 18px; margin: 2px 0 0; padding: 0; border: 0; border-radius: 0; background: none; flex: none; accent-color: var(--fc-primary); }
 
 .fc-form-card {
-  background: #fff;
+  background: var(--fc-white);
   border: 1px solid var(--fc-border);
   border-radius: var(--fc-radius-lg);
   box-shadow: var(--fc-shadow);
   padding: 26px;
 }
+
+/* Panel sukses inline yang dirender form.js di dalam kartu formulir. */
+.fc-form-card__success { margin: 18px 0 0; padding: 14px 16px; background: var(--fc-white); border: 1px solid var(--fc-border); border-left: 5px solid var(--fc-success); border-radius: var(--fc-radius); font-size: 14px; }
 
 /* Toast notifikasi (root render global di footer.php) */
 
@@ -201,7 +186,7 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  background: #fff;
+  background: var(--fc-white);
   border: 1px solid var(--fc-border);
   border-left: 5px solid var(--fc-primary);
   border-radius: 12px;
@@ -222,13 +207,23 @@
   transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Target sentuh minimal 24x24 agar mudah ditutup di layar kecil. */
 .fc-toast__close {
   margin-left: auto;
   border: 0;
   background: none;
   color: var(--fc-muted);
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  margin-top: -4px;
+  margin-right: -4px;
 }
 
 .fc-toast.is-leaving {
@@ -240,8 +235,10 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .fc-btn--primary:hover { background: var(--fc-primary-dark); color: #fff; }
-  .fc-btn--ghost:hover { border-color: var(--fc-primary); color: var(--fc-primary); }
+  .fc-btn--primary:not([disabled]):hover { background: var(--fc-primary-dark); color: var(--fc-white); }
+  .fc-btn--ghost:not([disabled]):hover { border-color: var(--fc-primary); color: var(--fc-primary); }
   .fc-card__title a:hover { color: var(--fc-primary); }
-  .fc-page:hover { background: var(--fc-primary); border-color: var(--fc-primary); color: #fff; }
+  .fc-page:hover { background: var(--fc-primary); border-color: var(--fc-primary); color: var(--fc-white); }
+  .fc-page--dots:hover { background: none; border-color: transparent; color: var(--fc-muted); cursor: default; }
+  .fc-empty__reset:hover { border-color: var(--fc-primary); color: var(--fc-primary); }
 }

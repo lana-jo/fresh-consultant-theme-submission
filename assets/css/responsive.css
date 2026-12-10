@@ -22,6 +22,12 @@
 }
 
 @media (max-width: 860px) {
+  /* Header wrap 2 baris di ponsel (brand + aksi): tinggi realistis 102px
+     dipakai ulang oleh .fc-tabs sticky dan offset anchor. */
+  :root {
+    --fc-header-h: 102px;
+  }
+
   .fc-header__inner {
     flex-wrap: wrap;
     gap: 14px;
@@ -125,11 +131,12 @@
   }
 
   .fc-tabs {
-    top: 0;
+    top: calc(var(--fc-header-h) + 1px);
   }
 
   .fc-detail-block {
-    scroll-margin-top: 90px;
+    /* Header 102px + tabs +-55px. */
+    scroll-margin-top: 160px;
   }
 
   .fc-form-row {
