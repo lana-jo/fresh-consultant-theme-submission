@@ -97,13 +97,15 @@ add_action( 'admin_init', 'fresh_schedule_pii_retention' );
 function fresh_pii_retention_cleanup() {
 	$query = new WP_Query( array(
 		'post_type'      => 'pendaftaran',
-		'post_status'    => 'any',
+		// 'any' meng-exclude trash; retensi wajib menyapu pendaftaran di trash juga.
+		'post_status'    => array( 'private', 'trash' ),
 		'posts_per_page' => 100,
 		'fields'         => 'ids',
 		'no_found_rows'  => true,
 		'date_query'     => array(
 			array(
-				'column' => 'post_date_gmt',
+				// post_date tercover indeks type_status_date; post_date_gmt tidak.
+				'column' => 'post_date',
 				'before' => gmdate( 'Y-m-d H:i:s', time() - 365 * DAY_IN_SECONDS ),
 			),
 		),

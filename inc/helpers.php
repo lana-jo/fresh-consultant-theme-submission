@@ -160,7 +160,8 @@ function fresh_lokasi_options() {
  * Hapus cache daftar lokasi saat post pelatihan disimpan.
  *
  * @param int $post_id ID post yang disimpan.
- */function fresh_flush_lokasi_cache( $post_id ) {
+ */
+function fresh_flush_lokasi_cache( $post_id ) {
 	if ( 'pelatihan' === get_post_type( $post_id ) ) {
 		delete_transient( 'fc_lokasi_options' );
 	}

@@ -158,7 +158,7 @@ function fresh_ajax_filter_pelatihan() {
 	// Throttle per IP sebelum proses: 30 permintaan per 60 detik.
 	$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( $_SERVER['REMOTE_ADDR'] ) : '';
 
-	if ( function_exists( 'fresh_rate_allowed' ) && ! fresh_rate_allowed( 'filter', $ip, 30, 60 ) ) {
+	if ( ! fresh_rate_allowed( 'filter', $ip, 30, 60 ) ) {
 		wp_send_json_error( array( 'message' => __( 'Terlalu banyak permintaan. Tunggu sebentar.', 'fresh-consultant' ) ), 429 );
 	}
 

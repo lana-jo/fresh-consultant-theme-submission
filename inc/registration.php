@@ -120,6 +120,11 @@ function fresh_read_pendaftaran() {
 	return array( $raw, $errors );
 }
 
+/** Kandidat nomor referensi: "FC-" diikuti 8 karakter alfanumerik acak. */
+function fresh_referensi_kandidat() {
+	return 'FC-' . strtoupper( wp_generate_password( 8, false ) );
+}
+
 /** Nomor referensi unik: cek maksimal 3 kali ke postmeta sebelum dipakai. */
 function fresh_unique_referensi() {
 	global $wpdb;
@@ -127,7 +132,7 @@ function fresh_unique_referensi() {
 	$candidate = '';
 
 	for ( $i = 0; $i < 3; $i++ ) {
-		$candidate = 'FC-' . strtoupper( wp_generate_password( 8, false ) );
+		$candidate = fresh_referensi_kandidat();
 
 		$exists = $wpdb->get_var(
 			$wpdb->prepare(
@@ -148,26 +153,37 @@ function fresh_unique_referensi() {
 function fresh_ajax_submit_pendaftaran() {
 	$success = __( 'Pendaftaran berhasil dikirim. Tim kami akan menghubungi Anda.', 'fresh-consultant' );
 
-	// Honeypot paling awal: terisi = sukses palsu, tanpa insert dan tanpa counter.
+	// Honeypot paling awal: terisi = sukses palsu dengan referensi dummy,
+	// tanpa insert dan tanpa menulis counter apa pun.
 	if ( '' !== trim( fresh_posted_string( 'fc_website' ) ) ) {
-		wp_send_json_success( array( 'message' => $success ) );
+		wp_send_json_success( array(
+			'message'   => $success,
+			'referensi' => fresh_referensi_kandidat(),
+		) );
 	}
 
-	// Cooldown 15 detik per IP di awal request, berlaku untuk semua percobaan.
-	$ip     = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( $_SERVER['REMOTE_ADDR'] ) : '';
-	$ip_key = 'fc_rl_' . md5( $ip );
+	// Cooldown 15 detik per IP: cukup dibaca di sini (tanpa tulis). Cooldown
+	// baru dicatat setelah validasi lolos, jadi pengguna yang salah ketik
+	// lalu mengoreksi dalam 15 detik tidak kena 429. Konsekuensinya request
+	// invalid tidak menulis apa pun; hanya validasi, murah. Trade-off sengaja.
+	$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( $_SERVER['REMOTE_ADDR'] ) : '';
 
-	if ( get_transient( $ip_key ) ) {
+	if ( fresh_cooldown_active( $ip ) ) {
 		wp_send_json_error( array( 'message' => __( 'Terlalu banyak percobaan. Tunggu 15 detik lagi.', 'fresh-consultant' ) ), 429 );
 	}
-	set_transient( $ip_key, 1, 15 );
 
 	if ( ! wp_verify_nonce( sanitize_key( fresh_posted_string( 'nonce' ) ), 'fc_ajax_submit' ) ) {
 		wp_send_json_error( array( 'message' => __( 'Sesi kedaluwarsa. Muat ulang halaman.', 'fresh-consultant' ) ), 403 );
 	}
 
-	if ( ! fresh_verify_time_trap() ) {
+	$trap_age = fresh_time_trap_age();
+
+	if ( false === $trap_age || $trap_age > DAY_IN_SECONDS ) {
 		wp_send_json_error( array( 'message' => __( 'Sesi formulir kedaluwarsa. Muat ulang halaman.', 'fresh-consultant' ) ), 403 );
+	}
+
+	if ( $trap_age < 3 ) {
+		wp_send_json_error( array( 'message' => __( 'Tunggu beberapa detik, lalu kirim lagi.', 'fresh-consultant' ) ), 403 );
 	}
 
 	list( $data, $errors ) = fresh_read_pendaftaran();
@@ -179,24 +195,34 @@ function fresh_ajax_submit_pendaftaran() {
 		), 400 );
 	}
 
-	// Limiter jam komposit: per-IP 20/jam + per-email 5/jam; naik hanya bila valid.
-	$email_lower    = strtolower( $data['email'] );
-	$ip_hour_key    = 'fc_rl_ip_' . md5( $ip );
-	$email_hour_key = 'fc_rl_em_' . md5( $email_lower );
+	// Semua validasi lolos: klaim cooldown atomik 1x per bucket 15 detik.
+	// Request bersamaan: hanya pemenang yang lanjut.
+	if ( ! fresh_rate_allowed( 'cd', $ip, 1, 15 ) ) {
+		wp_send_json_error( array( 'message' => __( 'Terlalu banyak percobaan. Tunggu 15 detik lagi.', 'fresh-consultant' ) ), 429 );
+	}
 
-	if ( fresh_limit_count( $ip_hour_key, HOUR_IN_SECONDS ) >= 20 || fresh_limit_count( $email_hour_key, HOUR_IN_SECONDS ) >= 5 ) {
+	// Limiter jam komposit: per-IP 20/jam + per-email 5/jam, increment atomik.
+	// Request yang ditolak tetap menambah hitungan (konservatif, bucket
+	// tetap kedaluwarsa sendiri), nol hitungan hilang saat request bersamaan.
+	$email_lower = strtolower( $data['email'] );
+
+	if ( ! fresh_rate_allowed( 'ip', $ip, 20, HOUR_IN_SECONDS ) || ! fresh_rate_allowed( 'em', $email_lower, 5, HOUR_IN_SECONDS ) ) {
 		wp_send_json_error( array( 'message' => __( 'Terlalu banyak percobaan. Coba lagi nanti.', 'fresh-consultant' ) ), 429 );
 	}
 
-	fresh_limit_bump( $ip_hour_key, HOUR_IN_SECONDS );
-	fresh_limit_bump( $email_hour_key, HOUR_IN_SECONDS );
-
-	// Idempotensi: kunci atomik mencegah dua request identik membuat dua post.
+	// Idempotensi: klaim atomik mencegah dua request identik membuat dua post.
 	$dup_key = 'fc_dup_' . md5( $email_lower . '|' . $data['no_hp'] . '|' . $data['judul_pelatihan'] );
 
-	if ( 'duplikat' === fresh_dup_claim( $dup_key ) ) {
-		// Pesan sama dengan sukses baru agar respons duplikat tidak jadi oracle.
-		wp_send_json_success( array( 'message' => $success ) );
+	list( $menang, $referensi_dup ) = fresh_dup_claim( $dup_key );
+
+	if ( ! $menang ) {
+		// Respons duplikat: referensi asli bila pendaftaran pertama selesai;
+		// kunci yang masih menggantung (proses lain sedang insert) memakai
+		// referensi dummy agar bentuk respons sama dengan sukses baru.
+		wp_send_json_success( array(
+			'message'   => $success,
+			'referensi' => '' !== $referensi_dup ? $referensi_dup : fresh_referensi_kandidat(),
+		) );
 	}
 
 	$post_id = wp_insert_post( array(
@@ -224,21 +250,22 @@ function fresh_ajax_submit_pendaftaran() {
 		update_post_meta( $post_id, 'fc_' . $key, $value );
 	}
 
-	// PII disimpan terenkripsi; hash plaintext dipakai untuk pencocokan dedupe.
+	// PII disimpan terenkripsi; dedupe memakai kunci opsi, bukan hash meta.
 	update_post_meta( $post_id, 'fc_email', fresh_encrypt_pii( $data['email'] ) );
 	update_post_meta( $post_id, 'fc_no_hp', fresh_encrypt_pii( $data['no_hp'] ) );
-	update_post_meta( $post_id, 'fc_email_hash', md5( $email_lower ) );
-	update_post_meta( $post_id, 'fc_no_hp_hash', md5( $data['no_hp'] ) );
 	update_post_meta( $post_id, 'fc_status', 'baru' );
 	// Bukti persetujuan pengolahan data saat submit (timestamp operasional, bukan PII).
 	update_post_meta( $post_id, 'fc_consent_at', current_time( 'mysql' ) );
 
 	$referensi = fresh_unique_referensi();
 	update_post_meta( $post_id, 'fc_referensi', $referensi );
+	// Kunci dedupe ditutup dengan nilai final 'stamp|referensi'.
 	update_option( $dup_key, gmdate( 'YmdHis' ) . '|' . $referensi );
 
 	// Email asinkron agar submit tidak menunggu wp_mail selesai.
-	wp_schedule_single_event( time() + 60, 'fresh_admin_notifikasi', array( $post_id ) );
+	if ( true !== wp_schedule_single_event( time() + 60, 'fresh_admin_notifikasi', array( $post_id ) ) ) {
+		error_log( '[fresh-consultant] Gagal menjadwalkan notifikasi email pendaftaran #' . (int) $post_id );
+	}
 
 	wp_send_json_success( array(
 		'message'   => $success,
