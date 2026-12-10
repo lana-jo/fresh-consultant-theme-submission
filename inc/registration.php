@@ -9,16 +9,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once FRESH_DIR . '/inc/limits.php';
+require_once FRESH_DIR . '/inc/notify.php';
+
+/** Ambil field $_POST sebagai string tanpa slash; parameter array dianggap kosong. */
+function fresh_posted_string( $key ) {
+	return isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ? wp_unslash( $_POST[ $key ] ) : '';
+}
+
 /**
- * Tambahkan error bila nilai field melebihi panjang maksimum.
+ * Tambahkan error bila nilai field melebihi panjang maksimum; error lama tak ditimpa.
  *
- * Error yang sudah ada pada field yang sama tidak ditimpa.
- *
- * @param array  $errors Daftar error, dilewatkan sebagai referensi.
- * @param string $key    Nama field.
- * @param string $value  Nilai field.
- * @param int    $max    Batas maksimum karakter.
- * @param string $label  Label field yang tampil pada pesan.
+ * @param array  &$errors Daftar error, dilewatkan sebagai referensi.
+ * @param string $key     Nama field.
+ * @param string $value   Nilai field.
+ * @param int    $max     Batas maksimum karakter.
+ * @param string $label   Label field yang tampil pada pesan.
  */
 function fresh_check_max_length( &$errors, $key, $value, $max, $label ) {
 	if ( isset( $errors[ $key ] ) ) {
@@ -32,26 +38,20 @@ function fresh_check_max_length( &$errors, $key, $value, $max, $label ) {
 	}
 }
 
-/**
- * Validasi dan bersihkan semua field pendaftaran.
- *
- * @return array [data bersih, daftar error]
- */
+/** Validasi dan bersihkan semua field pendaftaran; return [data bersih, daftar error]. */
 function fresh_read_pendaftaran() {
-	$no_hp_raw = isset( $_POST['no_hp'] ) && is_string( $_POST['no_hp'] ) ? wp_unslash( $_POST['no_hp'] ) : '';
-
-	$peserta_raw = isset( $_POST['jumlah_peserta'] ) && is_string( $_POST['jumlah_peserta'] ) ? trim( wp_unslash( $_POST['jumlah_peserta'] ) ) : '';
+	$no_hp_raw   = fresh_posted_string( 'no_hp' );
+	$peserta_raw = trim( fresh_posted_string( 'jumlah_peserta' ) );
 
 	$raw = array(
-		'nama_lengkap'    => isset( $_POST['nama_lengkap'] ) ? sanitize_text_field( wp_unslash( $_POST['nama_lengkap'] ) ) : '',
-		'nama_perusahaan' => isset( $_POST['nama_perusahaan'] ) ? sanitize_text_field( wp_unslash( $_POST['nama_perusahaan'] ) ) : '',
-		'email'           => isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '',
+		'nama_lengkap'    => sanitize_text_field( fresh_posted_string( 'nama_lengkap' ) ),
+		'nama_perusahaan' => sanitize_text_field( fresh_posted_string( 'nama_perusahaan' ) ),
+		'email'           => sanitize_email( fresh_posted_string( 'email' ) ),
 		'no_hp'           => '',
-		'judul_pelatihan' => isset( $_POST['judul_pelatihan'] ) ? sanitize_text_field( wp_unslash( $_POST['judul_pelatihan'] ) ) : '',
+		'judul_pelatihan' => sanitize_text_field( fresh_posted_string( 'judul_pelatihan' ) ),
 		'jumlah_peserta'  => '' === $peserta_raw ? 0 : absint( $peserta_raw ),
-		'jabatan'         => isset( $_POST['jabatan'] ) ? sanitize_text_field( wp_unslash( $_POST['jabatan'] ) ) : '',
-		'pesan'           => isset( $_POST['pesan'] ) ? sanitize_textarea_field( wp_unslash( $_POST['pesan'] ) ) : '',
-		'honey'           => isset( $_POST['fc_website'] ) ? sanitize_text_field( wp_unslash( $_POST['fc_website'] ) ) : '',
+		'jabatan'         => sanitize_text_field( fresh_posted_string( 'jabatan' ) ),
+		'pesan'           => sanitize_textarea_field( fresh_posted_string( 'pesan' ) ),
 	);
 
 	// No HP: hanya digit dengan maksimal satu tanda '+' di awal.
@@ -61,10 +61,6 @@ function fresh_read_pendaftaran() {
 	}
 
 	$errors = array();
-
-	if ( $raw['honey'] ) {
-		return array( $raw, array( 'form' => __( 'Permintaan tidak dapat diproses.', 'fresh-consultant' ) ) );
-	}
 
 	$required = array(
 		'nama_lengkap'    => __( 'Nama lengkap wajib diisi.', 'fresh-consultant' ),
@@ -80,9 +76,13 @@ function fresh_read_pendaftaran() {
 		}
 	}
 
-	// No HP: tolak huruf pada nilai mentah agar input salah tidak disembunyikan.
+	// No HP: tolak huruf dan tanda '+' di posisi selain awal (jangan senyap).
+	$plus_rest = preg_replace( '/^\s*\+/', '', $no_hp_raw, 1 );
+
 	if ( preg_match( '/[a-zA-Z]/', $no_hp_raw ) ) {
 		$errors['no_hp'] = __( 'Nomor HP hanya boleh berisi angka.', 'fresh-consultant' );
+	} elseif ( preg_match( '/\+/', $plus_rest ) ) {
+		$errors['no_hp'] = __( 'Tanda + hanya boleh di awal nomor HP.', 'fresh-consultant' );
 	} elseif ( '' !== $raw['no_hp'] && ! preg_match( '/^\+?[0-9]{9,16}$/', $raw['no_hp'] ) ) {
 		$errors['no_hp'] = __( 'Nomor HP harus 9-16 digit angka.', 'fresh-consultant' );
 	}
@@ -112,30 +112,63 @@ function fresh_read_pendaftaran() {
 		$errors['jumlah_peserta'] = __( 'Jumlah peserta harus antara 1 dan 500.', 'fresh-consultant' );
 	}
 
+	// Persetujuan pengolahan data: checkbox tak terkirim bila tidak dicentang.
+	if ( '1' !== fresh_posted_string( 'fc_consent' ) ) {
+		$errors['fc_consent'] = __( 'Centang persetujuan pengolahan data untuk melanjutkan.', 'fresh-consultant' );
+	}
+
 	return array( $raw, $errors );
 }
 
-/**
- * Endpoint AJAX simpan pendaftaran.
- */
-function fresh_ajax_submit_pendaftaran() {
-	if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['nonce'] ), 'fc_ajax_submit' ) ) {
-		wp_send_json_error( array( 'message' => __( 'Sesi kedaluwarsa. Muat ulang halaman.', 'fresh-consultant' ) ), 403 );
+/** Nomor referensi unik: cek maksimal 3 kali ke postmeta sebelum dipakai. */
+function fresh_unique_referensi() {
+	global $wpdb;
+
+	$candidate = '';
+
+	for ( $i = 0; $i < 3; $i++ ) {
+		$candidate = 'FC-' . strtoupper( wp_generate_password( 8, false ) );
+
+		$exists = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT meta_id FROM {$wpdb->postmeta} WHERE meta_key = 'fc_referensi' AND meta_value = %s LIMIT 1",
+				$candidate
+			)
+		);
+
+		if ( null === $exists ) {
+			break;
+		}
 	}
 
-	$ip       = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( $_SERVER['REMOTE_ADDR'] ) : '';
-	$ip_key   = 'fc_rl_' . md5( $ip );
-	$hour_key = 'fc_rl_h_' . md5( $ip . ':' . gmdate( 'YmdH' ) );
+	return $candidate;
+}
+
+/** Endpoint AJAX simpan pendaftaran (form sidebar dan wizard). */
+function fresh_ajax_submit_pendaftaran() {
+	$success = __( 'Pendaftaran berhasil dikirim. Tim kami akan menghubungi Anda.', 'fresh-consultant' );
+
+	// Honeypot paling awal: terisi = sukses palsu, tanpa insert dan tanpa counter.
+	if ( '' !== trim( fresh_posted_string( 'fc_website' ) ) ) {
+		wp_send_json_success( array( 'message' => $success ) );
+	}
+
+	// Cooldown 15 detik per IP di awal request, berlaku untuk semua percobaan.
+	$ip     = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( $_SERVER['REMOTE_ADDR'] ) : '';
+	$ip_key = 'fc_rl_' . md5( $ip );
+
 	if ( get_transient( $ip_key ) ) {
 		wp_send_json_error( array( 'message' => __( 'Terlalu banyak percobaan. Tunggu 15 detik lagi.', 'fresh-consultant' ) ), 429 );
 	}
+	set_transient( $ip_key, 1, 15 );
 
-	$hourly = (int) get_transient( $hour_key );
-	if ( $hourly >= 20 ) {
-		wp_send_json_error( array( 'message' => __( 'Terlalu banyak percobaan. Coba lagi nanti.', 'fresh-consultant' ) ), 429 );
+	if ( ! wp_verify_nonce( sanitize_key( fresh_posted_string( 'nonce' ) ), 'fc_ajax_submit' ) ) {
+		wp_send_json_error( array( 'message' => __( 'Sesi kedaluwarsa. Muat ulang halaman.', 'fresh-consultant' ) ), 403 );
 	}
 
-	set_transient( $hour_key, $hourly + 1, HOUR_IN_SECONDS );
+	if ( ! fresh_verify_time_trap() ) {
+		wp_send_json_error( array( 'message' => __( 'Sesi formulir kedaluwarsa. Muat ulang halaman.', 'fresh-consultant' ) ), 403 );
+	}
 
 	list( $data, $errors ) = fresh_read_pendaftaran();
 
@@ -146,77 +179,71 @@ function fresh_ajax_submit_pendaftaran() {
 		), 400 );
 	}
 
-	$dup_key = 'fc_dup_' . md5( $data['email'] . '|' . $data['no_hp'] . '|' . $data['judul_pelatihan'] );
-	$existing = get_transient( $dup_key );
-	if ( $existing ) {
-		wp_send_json_success( array(
-			'message'   => __( 'Pendaftaran Anda sudah kami terima sebelumnya.', 'fresh-consultant' ),
-			'referensi' => $existing,
-		) );
+	// Limiter jam komposit: per-IP 20/jam + per-email 5/jam; naik hanya bila valid.
+	$email_lower    = strtolower( $data['email'] );
+	$ip_hour_key    = 'fc_rl_ip_' . md5( $ip );
+	$email_hour_key = 'fc_rl_em_' . md5( $email_lower );
+
+	if ( fresh_limit_count( $ip_hour_key, HOUR_IN_SECONDS ) >= 20 || fresh_limit_count( $email_hour_key, HOUR_IN_SECONDS ) >= 5 ) {
+		wp_send_json_error( array( 'message' => __( 'Terlalu banyak percobaan. Coba lagi nanti.', 'fresh-consultant' ) ), 429 );
+	}
+
+	fresh_limit_bump( $ip_hour_key, HOUR_IN_SECONDS );
+	fresh_limit_bump( $email_hour_key, HOUR_IN_SECONDS );
+
+	// Idempotensi: kunci atomik mencegah dua request identik membuat dua post.
+	$dup_key = 'fc_dup_' . md5( $email_lower . '|' . $data['no_hp'] . '|' . $data['judul_pelatihan'] );
+
+	if ( 'duplikat' === fresh_dup_claim( $dup_key ) ) {
+		// Pesan sama dengan sukses baru agar respons duplikat tidak jadi oracle.
+		wp_send_json_success( array( 'message' => $success ) );
 	}
 
 	$post_id = wp_insert_post( array(
 		'post_type'   => 'pendaftaran',
 		'post_status' => 'private',
 		'post_title'  => $data['nama_lengkap'] . ' - ' . $data['judul_pelatihan'],
-	) );
+	), true );
 
-	if ( is_wp_error( $post_id ) ) {
+	if ( is_wp_error( $post_id ) || $post_id < 1 ) {
+		delete_option( $dup_key ); // Lepas kunci agar percobaan ulang bisa masuk.
+		error_log( '[fresh-consultant] Gagal menyimpan pendaftaran' . ( is_wp_error( $post_id ) ? ': ' . $post_id->get_error_message() : '' ) );
 		wp_send_json_error( array( 'message' => __( 'Gagal menyimpan pendaftaran. Coba lagi.', 'fresh-consultant' ) ), 500 );
 	}
 
-	foreach ( $data as $key => $value ) {
-		if ( 'honey' === $key ) {
-			continue;
-		}
+	$plain_meta = array(
+		'nama_lengkap'    => $data['nama_lengkap'],
+		'nama_perusahaan' => $data['nama_perusahaan'],
+		'judul_pelatihan' => $data['judul_pelatihan'],
+		'jumlah_peserta'  => $data['jumlah_peserta'],
+		'jabatan'         => $data['jabatan'],
+		'pesan'           => $data['pesan'],
+	);
+
+	foreach ( $plain_meta as $key => $value ) {
 		update_post_meta( $post_id, 'fc_' . $key, $value );
 	}
+
+	// PII disimpan terenkripsi; hash plaintext dipakai untuk pencocokan dedupe.
+	update_post_meta( $post_id, 'fc_email', fresh_encrypt_pii( $data['email'] ) );
+	update_post_meta( $post_id, 'fc_no_hp', fresh_encrypt_pii( $data['no_hp'] ) );
+	update_post_meta( $post_id, 'fc_email_hash', md5( $email_lower ) );
+	update_post_meta( $post_id, 'fc_no_hp_hash', md5( $data['no_hp'] ) );
 	update_post_meta( $post_id, 'fc_status', 'baru' );
+	// Bukti persetujuan pengolahan data saat submit (timestamp operasional, bukan PII).
+	update_post_meta( $post_id, 'fc_consent_at', current_time( 'mysql' ) );
 
-	$referensi = 'FC-' . strtoupper( wp_generate_password( 8, false ) );
+	$referensi = fresh_unique_referensi();
 	update_post_meta( $post_id, 'fc_referensi', $referensi );
-	set_transient( $dup_key, $referensi, 5 * MINUTE_IN_SECONDS );
-	set_transient( $ip_key, 1, 15 );
+	update_option( $dup_key, gmdate( 'YmdHis' ) . '|' . $referensi );
 
-	fresh_send_notifikasi_admin( $data, $post_id );
+	// Email asinkron agar submit tidak menunggu wp_mail selesai.
+	wp_schedule_single_event( time() + 60, 'fresh_admin_notifikasi', array( $post_id ) );
 
 	wp_send_json_success( array(
-		'message'   => __( 'Pendaftaran berhasil dikirim. Tim kami akan menghubungi Anda.', 'fresh-consultant' ),
+		'message'   => $success,
 		'referensi' => $referensi,
 	) );
 }
 add_action( 'wp_ajax_fc_submit_pendaftaran', 'fresh_ajax_submit_pendaftaran' );
 add_action( 'wp_ajax_nopriv_fc_submit_pendaftaran', 'fresh_ajax_submit_pendaftaran' );
-
-/**
- * Kirim email notifikasi ke admin.
- *
- * @param array $data    Data pendaftaran bersih.
- * @param int   $post_id ID post pendaftaran untuk penanda log.
- */
-function fresh_send_notifikasi_admin( $data, $post_id ) {
-	$to      = get_option( 'admin_email' );
-	$subject = sprintf( '[Pendaftaran] %s - %s', $data['nama_lengkap'], $data['judul_pelatihan'] );
-
-	$lines = array(
-		'Nama: ' . $data['nama_lengkap'],
-		'Perusahaan: ' . $data['nama_perusahaan'],
-		'Email: ' . $data['email'],
-		'No HP: ' . $data['no_hp'],
-		'Pelatihan: ' . $data['judul_pelatihan'],
-	);
-
-	if ( $data['jumlah_peserta'] ) {
-		$lines[] = 'Jumlah peserta: ' . $data['jumlah_peserta'];
-	}
-	if ( $data['jabatan'] ) {
-		$lines[] = 'Jabatan: ' . $data['jabatan'];
-	}
-	if ( $data['pesan'] ) {
-		$lines[] = 'Pesan: ' . $data['pesan'];
-	}
-
-	if ( ! wp_mail( $to, $subject, implode( "\n", $lines ) ) ) {
-		error_log( '[fresh-consultant] Gagal mengirim notifikasi pendaftaran #' . $post_id );
-	}
-}
