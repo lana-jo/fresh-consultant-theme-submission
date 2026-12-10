@@ -44,12 +44,7 @@ function fresh_enqueue_style( $handle, $path, $deps = array() ) {
  * Enqueue stylesheet dan script tema secara kondisional.
  */
 function fresh_enqueue_assets() {
-	wp_enqueue_style(
-		'fresh-inter',
-		'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap',
-		array(),
-		null
-	);
+	fresh_enqueue_style( 'fresh-fonts', 'assets/css/fonts.css', array() );
 
 	$base_styles = array(
 		'fresh-style'      => 'style.css',
@@ -60,7 +55,7 @@ function fresh_enqueue_assets() {
 	);
 
 	foreach ( $base_styles as $handle => $path ) {
-		$deps = 'fresh-style' === $handle ? array( 'fresh-inter' ) : array( 'fresh-style' );
+		$deps = 'fresh-style' === $handle ? array( 'fresh-fonts' ) : array( 'fresh-style' );
 		fresh_enqueue_style( $handle, $path, $deps );
 	}
 
@@ -145,19 +140,10 @@ function fresh_enqueue_assets() {
 add_action( 'wp_enqueue_scripts', 'fresh_enqueue_assets' );
 
 /**
- * Preconnect ke host font Google agar font Inter cepat termuat.
- *
- * @param array  $hints         Daftar resource hint.
- * @param string $relation_type Jenis relasi.
- * @return array
+ * Preload font Inter lokal agar tersedia sebelum paint pertama.
  */
-function fresh_resource_hints( $hints, $relation_type ) {
-	if ( 'preconnect' === $relation_type ) {
-		$hints[] = array(
-			'href'        => 'https://fonts.gstatic.com',
-			'crossorigin' => 'anonymous',
-		);
-	}
-	return $hints;
+function fresh_preload_font() {
+	$src = FRESH_URI . '/assets/fonts/inter-var.woff2';
+	printf( '<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="%s">' . "\n", esc_url( $src ) );
 }
-add_filter( 'wp_resource_hints', 'fresh_resource_hints', 10, 2 );
+add_action( 'wp_head', 'fresh_preload_font', 1 );
