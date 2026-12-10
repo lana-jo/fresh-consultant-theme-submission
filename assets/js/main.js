@@ -49,15 +49,28 @@
 
   function submitForm(form, options) {
     var button = $('button[type="submit"]', form);
-    var original = button.textContent;
-    button.disabled = true;
-    button.classList.add('is-busy');
-    button.textContent = freshData.i18n.sending;
+    if (button && button.disabled) {
+      return;
+    }
+    var original = button ? button.textContent : '';
+    if (button) {
+      button.disabled = true;
+      button.classList.add('is-busy');
+      button.setAttribute('aria-busy', 'true');
+      button.textContent = freshData.i18n.sending;
+    }
 
     var data = new FormData(form);
     data.append('action', options.action);
 
-    fetch(freshData.ajaxUrl, { method: 'POST', body: data, credentials: 'same-origin' })
+    var controller = new AbortController();
+    var timedOut = false;
+    var timer = setTimeout(function () {
+      timedOut = true;
+      controller.abort();
+    }, 15000);
+
+    fetch(freshData.ajaxUrl, { method: 'POST', body: data, credentials: 'same-origin', signal: controller.signal })
       .then(function (response) {
         return response.json();
       })
@@ -69,12 +82,20 @@
         }
       })
       .catch(function () {
+        if (timedOut) {
+          toast(freshData.i18n.timeout || 'Koneksi lambat. Coba lagi.', 'error');
+          return;
+        }
         options.onError(null);
       })
       .finally(function () {
-        button.disabled = false;
-        button.classList.remove('is-busy');
-        button.textContent = original;
+        clearTimeout(timer);
+        if (button) {
+          button.disabled = false;
+          button.classList.remove('is-busy');
+          button.removeAttribute('aria-busy');
+          button.textContent = original;
+        }
       });
   }
 
@@ -117,7 +138,10 @@
       form.hidden = !open;
       toggle.setAttribute('aria-expanded', String(open));
       if (open) {
-        $('input', form).focus();
+        var input = $('input', form);
+        if (input) {
+          input.focus();
+        }
       }
     });
     document.addEventListener('keydown', function (event) {
@@ -181,16 +205,37 @@
         return;
       }
       done = true;
+      try {
+        window.sessionStorage.setItem('fc_preloader_done', '1');
+      } catch (error) {
+        // sessionStorage bisa terblokir (mode privat); preloader tetap disembunyikan.
+      }
       preloader.classList.add('is-done');
       setTimeout(function () {
         preloader.remove();
       }, 350);
     }
-    if (document.readyState === 'complete') {
-      hide();
+
+    var visited = false;
+    try {
+      visited = window.sessionStorage.getItem('fc_preloader_done') === '1';
+    } catch (error) {
+      visited = false;
+    }
+    if (visited) {
+      done = true;
+      preloader.classList.add('is-done');
+      preloader.remove();
       return;
     }
-    window.addEventListener('load', hide);
+
+    // initPreloader dipanggil saat DOMContentLoaded; fallback tetap ada
+    // bila handler DOMContentLoaded tidak pernah jalan.
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', hide);
+    } else {
+      hide();
+    }
     setTimeout(hide, 2500);
   }
 

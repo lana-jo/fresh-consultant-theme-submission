@@ -12,7 +12,7 @@
 		<div class="fc-footer__grid">
 			<div class="fc-footer__brand">
 				<a class="fc-logo fc-logo--light" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
-					<img class="fc-logo__img fc-logo__img--light" src="<?php echo esc_url( FRESH_URI . '/assets/img/logo-fresh.png' ); ?>" width="272" height="144" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
+					<img class="fc-logo__img fc-logo__img--light" src="<?php echo esc_url( FRESH_URI . '/assets/img/logo-fresh.png' ); ?>" width="136" height="72" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
 				</a>
 				<h2 class="fc-footer__company"><?php esc_html_e( 'PT FRESH GALANG MANDIRI', 'fresh-consultant' ); ?></h2>
 				<p class="fc-footer__address">
@@ -60,18 +60,11 @@
 
 		<div class="fc-footer__bottom">
 			<p>&copy; <?php echo esc_html( date_i18n( 'Y' ) ); ?>. PT FRESH GALANG MANDIRI</p>
-			<div class="fc-socials">
-				<a href="#" aria-label="LinkedIn"><?php echo fresh_icon( 'linkedin' ); ?></a>
-				<a href="#" aria-label="Instagram"><?php echo fresh_icon( 'instagram' ); ?></a>
-				<a href="#" aria-label="Facebook"><?php echo fresh_icon( 'facebook' ); ?></a>
-				<a href="#" aria-label="YouTube"><?php echo fresh_icon( 'youtube' ); ?></a>
-				<a href="#" aria-label="TikTok"><?php echo fresh_icon( 'tiktok' ); ?></a>
-			</div>
 		</div>
 	</div>
 </footer>
 
-<div class="fc-toast-root" id="fc-toast-root" aria-live="polite" aria-atomic="true"></div>
+<div class="fc-toast-root" id="fc-toast-root" aria-live="polite"></div>
 
 <?php wp_footer(); ?>
 </body>

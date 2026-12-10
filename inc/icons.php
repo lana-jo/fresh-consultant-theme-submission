@@ -27,11 +27,6 @@ function fresh_icon( $name, $class = '' ) {
 		'chevron'   => '<path d="m6 9 6 6 6-6"/>',
 		'check'     => '<path d="m5 12 4 4L19 6"/>',
 		'arrow'     => '<path d="M5 12h14m-6-6 6 6-6 6"/>',
-		'linkedin'  => '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 11v5M8 8v.01M12 16v-3a2 2 0 0 1 4 0v3"/>',
-		'instagram' => '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/>',
-		'facebook'  => '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/>',
-		'youtube'   => '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/>',
-		'tiktok'    => '<path d="M9 12a4 4 0 1 0 4 4V4c1 2.5 3 4 6 4"/>',
 	);
 
 	$path = isset( $icons[ $name ] ) ? $icons[ $name ] : $icons['chevron'];

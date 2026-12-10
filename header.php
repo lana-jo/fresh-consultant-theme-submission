@@ -28,7 +28,7 @@
 				<?php the_custom_logo(); ?>
 			<?php else : ?>
 				<a class="fc-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
-					<img class="fc-logo__img" src="<?php echo esc_url( FRESH_URI . '/assets/img/logo-fresh.png' ); ?>" width="272" height="144" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
+					<img class="fc-logo__img" src="<?php echo esc_url( FRESH_URI . '/assets/img/logo-fresh.png' ); ?>" width="136" height="72" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
 				</a>
 			<?php endif; ?>
 		</div>
@@ -67,4 +67,4 @@
 	</div>
 </header>
 
-<main id="fc-konten" class="fc-main">
+<main id="fc-konten" class="fc-main" tabindex="-1">

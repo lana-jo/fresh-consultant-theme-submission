@@ -7,20 +7,13 @@
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   var PHONE_RE = /^\+?[0-9]{9,16}$/;
 
-  function isDisposableEmail(value) {
-    var domain = value.slice(value.lastIndexOf('@') + 1).toLowerCase();
-    return (freshData.disposableTokens || []).some(function (token) {
-      return domain.indexOf(token) !== -1;
-    });
-  }
-
   function maskValue(type, value) {
     if (type === 'phone') {
       var digits = value.replace(/[^0-9]/g, '').slice(0, 16);
       return value.charAt(0) === '+' ? '+' + digits : digits;
     }
     if (type === 'email') {
-      return value.replace(/[^A-Za-z0-9@._+-]/g, '').slice(0, 254);
+      return value.replace(/[^A-Za-z0-9@._+-]/g, '').toLowerCase().slice(0, 254);
     }
     if (type === 'name') {
       return value.replace(/[^\p{L}\s.'-]/gu, '').replace(/\s+/g, ' ').slice(0, 100);
@@ -34,7 +27,12 @@
     return value;
   }
 
+  var CONSENT_MESSAGE = 'Centang persetujuan pengolahan data untuk melanjutkan.';
+
   function legacyMessage(input) {
+    if (input.type === 'checkbox') {
+      return input.hasAttribute('required') && !input.checked ? CONSENT_MESSAGE : '';
+    }
     if (input.hasAttribute('required') && !input.value.trim()) {
       return freshData.i18n.required;
     }
@@ -50,13 +48,8 @@
     if (type === 'phone' && !PHONE_RE.test(value.replace(/[^0-9+]/g, ''))) {
       return freshData.i18n.invalidPhone;
     }
-    if (type === 'email') {
-      if (!EMAIL_RE.test(value)) {
-        return freshData.i18n.invalidEmail;
-      }
-      if (isDisposableEmail(value)) {
-        return freshData.i18n.disposableEmail;
-      }
+    if (type === 'email' && !EMAIL_RE.test(value)) {
+      return freshData.i18n.invalidEmail;
     }
     if (type === 'name' && !/^[\p{L}\s.'-]+$/u.test(value)) {
       return freshData.i18n.invalidName;
@@ -68,6 +61,22 @@
       }
     }
     return '';
+  }
+
+  function setDescribedby(input, errorId) {
+    if (!input.hasAttribute('data-fc-describedby')) {
+      input.setAttribute('data-fc-describedby', input.getAttribute('aria-describedby') || '');
+    }
+    input.setAttribute('aria-describedby', errorId);
+  }
+
+  function clearDescribedby(input) {
+    var original = input.getAttribute('data-fc-describedby');
+    if (original) {
+      input.setAttribute('aria-describedby', original);
+    } else {
+      input.removeAttribute('aria-describedby');
+    }
   }
 
   function validateField(field) {
@@ -89,7 +98,7 @@
       error.textContent = message;
       if (input.id) {
         error.id = input.id + '-error';
-        input.setAttribute('aria-describedby', error.id);
+        setDescribedby(input, error.id);
       }
       input.setAttribute('aria-invalid', 'true');
       return false;
@@ -99,37 +108,40 @@
       error.textContent = '';
     }
     input.removeAttribute('aria-invalid');
-    input.removeAttribute('aria-describedby');
+    clearDescribedby(input);
     return true;
   }
 
   function handleServerError(form, result) {
     var firstErrorInput = null;
+    var unmappedMessage = '';
     Object.keys(result.data.errors).forEach(function (name) {
       var input = form.elements[name];
-      if (!input) {
-        return;
-      }
-      var field = input.closest('.fc-field');
+      var field = input ? input.closest('.fc-field') : null;
       if (!field) {
+        if (!unmappedMessage) { unmappedMessage = result.data.errors[name]; }
         return;
       }
       var error = field.querySelector('.fc-field__error');
+      if (!error) {
+        error = document.createElement('p');
+        error.className = 'fc-field__error';
+        error.setAttribute('aria-live', 'polite');
+        field.appendChild(error);
+      }
       field.classList.add('has-error');
-      if (error) {
-        error.textContent = result.data.errors[name];
-        error.hidden = false;
-        if (input.id) {
-          error.id = input.id + '-error';
-          input.setAttribute('aria-describedby', error.id);
-        }
+      error.textContent = result.data.errors[name];
+      error.hidden = false;
+      if (input.id) {
+        error.id = input.id + '-error';
+        setDescribedby(input, error.id);
       }
       input.setAttribute('aria-invalid', 'true');
       if (!firstErrorInput) {
         firstErrorInput = input;
       }
     });
-    return firstErrorInput;
+    return { input: firstErrorInput, message: unmappedMessage };
   }
 
   function blockKeystrokes(event) {
@@ -172,10 +184,7 @@
         input.value = masked;
       }
       var field = input.closest('.fc-field');
-      var disposable = type === 'email'
-        && EMAIL_RE.test(input.value.trim())
-        && isDisposableEmail(input.value.trim());
-      if (field && (field.classList.contains('has-error') || disposable)) {
+      if (field && field.classList.contains('has-error')) {
         validateField(field);
       }
     });

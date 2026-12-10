@@ -27,13 +27,13 @@ $related = new WP_Query( array(
 					<?php esc_html_e( 'Termasuk Sertifikat Kompetensi KEMNAKER RI (Lulus Ujian Evaluasi)', 'fresh-consultant' ); ?>
 				</p>
 			<?php endif; ?>
-			<a class="fc-btn fc-btn--primary" href="<?php echo esc_url( add_query_arg( 'fc_daftar', get_the_title(), home_url( '/pendaftaran/' ) ) ); ?>"><?php esc_html_e( 'Daftar Pelatihan Sekarang', 'fresh-consultant' ); ?></a>
+			<a class="fc-btn fc-btn--primary" href="<?php echo esc_url( add_query_arg( 'fc_daftar', get_the_title(), home_url( '/pendaftaran/' ) ) ); ?>"><?php esc_html_e( 'Isi Formulir Pendaftaran', 'fresh-consultant' ); ?></a>
 		</div>
 		<div class="fc-detail-hero__media">
 			<?php if ( has_post_thumbnail() ) : ?>
 				<?php the_post_thumbnail( 'fc-hero' ); ?>
 			<?php else : ?>
-				<img src="<?php echo esc_url( FRESH_URI . '/assets/img/hero-pelatihan.jpg' ); ?>" alt="<?php the_title_attribute(); ?>">
+				<img src="<?php echo esc_url( FRESH_URI . '/assets/img/hero-pelatihan-768.webp' ); ?>" width="768" height="540" alt="<?php echo esc_attr( get_the_title() ); ?>">
 			<?php endif; ?>
 		</div>
 	</div>
@@ -122,6 +122,7 @@ $related = new WP_Query( array(
 				<h2><?php esc_html_e( 'Jadwal Pelatihan Tersedia', 'fresh-consultant' ); ?></h2>
 				<div class="fc-table-wrap">
 					<table class="fc-table">
+						<caption class="fc-sr-only"><?php esc_html_e( 'Jadwal Pelatihan', 'fresh-consultant' ); ?></caption>
 						<thead>
 							<tr>
 								<th><?php esc_html_e( 'Tanggal', 'fresh-consultant' ); ?></th>

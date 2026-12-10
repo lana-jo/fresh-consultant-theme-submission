@@ -14,7 +14,7 @@ get_header();
 			<div class="fc-wizard__side">
 				<h1><?php esc_html_e( 'Pendaftaran Pelatihan', 'fresh-consultant' ); ?></h1>
 				<p><?php esc_html_e( 'Lengkapi data secara bertahap', 'fresh-consultant' ); ?></p>
-				<img src="<?php echo esc_url( FRESH_URI . '/assets/img/hero-pelatihan.jpg' ); ?>" alt="" loading="lazy">
+				<img src="<?php echo esc_url( FRESH_URI . '/assets/img/hero-pelatihan-768.webp' ); ?>" width="768" height="540" alt="" loading="lazy">
 			</div>
 			<div class="fc-wizard__body">
 				<h2><?php esc_html_e( 'Daftarkan kebutuhan pelatihan Anda', 'fresh-consultant' ); ?></h2>
