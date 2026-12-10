@@ -87,6 +87,44 @@ function fresh_pendaftaran_columns( $columns ) {
 add_filter( 'manage_pendaftaran_posts_columns', 'fresh_pendaftaran_columns' );
 
 /**
+ * Mask email untuk tampilan admin: a***@domain.com.
+ *
+ * @param string $email Email plaintext.
+ * @return string
+ */
+function fresh_mask_email( $email ) {
+	$email = (string) $email;
+
+	if ( false === strpos( $email, '@' ) ) {
+		return '';
+	}
+
+	list( $local, $domain ) = explode( '@', $email, 2 );
+
+	return substr( $local, 0, 1 ) . '***@' . $domain;
+}
+
+/**
+ * Mask nomor HP untuk tampilan admin: 0812****45.
+ *
+ * @param string $phone Nomor HP plaintext.
+ * @return string
+ */
+function fresh_mask_phone( $phone ) {
+	$digits = preg_replace( '/\D+/', '', (string) $phone );
+
+	if ( '' === $digits ) {
+		return '';
+	}
+
+	if ( strlen( $digits ) <= 6 ) {
+		return substr( $digits, 0, 1 ) . '****';
+	}
+
+	return substr( $digits, 0, 4 ) . '****' . substr( $digits, -2 );
+}
+
+/**
  * Isi kolom kustom pendaftaran.
  *
  * @param string $column  Nama kolom.
@@ -94,10 +132,12 @@ add_filter( 'manage_pendaftaran_posts_columns', 'fresh_pendaftaran_columns' );
  */
 function fresh_pendaftaran_columns_content( $column, $post_id ) {
 	if ( 'fc_email' === $column ) {
-		echo esc_html( get_post_meta( $post_id, 'fc_email', true ) );
+		$email = fresh_decrypt_pii( get_post_meta( $post_id, 'fc_email', true ) );
+		echo esc_html( fresh_mask_email( $email ) );
 	}
 	if ( 'fc_hp' === $column ) {
-		echo esc_html( get_post_meta( $post_id, 'fc_no_hp', true ) );
+		$phone = fresh_decrypt_pii( get_post_meta( $post_id, 'fc_no_hp', true ) );
+		echo esc_html( fresh_mask_phone( $phone ) );
 	}
 	if ( 'fc_judul' === $column ) {
 		echo esc_html( get_post_meta( $post_id, 'fc_judul_pelatihan', true ) );
