@@ -9,10 +9,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once FRESH_DIR . '/inc/pii.php';
+require_once FRESH_DIR . '/inc/dates.php';
+
 /**
  * Semua meta pelatihan dalam satu panggilan.
  *
- * @param int $post_id ID pelatihan.
+ * @param int|null $post_id ID pelatihan; null memakai post aktif.
  * @return array
  */
 function fresh_pelatihan_meta( $post_id = null ) {
@@ -33,7 +36,7 @@ function fresh_pelatihan_meta( $post_id = null ) {
 }
 
 /**
- * Ubah textarea per baris menjadi array bersih.
+ * Ubah textarea per baris menjadi array bersih (baris kosong dibuang).
  *
  * @param string $text Isi textarea.
  * @return array
@@ -53,7 +56,7 @@ function fresh_parse_lines( $text ) {
 }
 
 /**
- * Parse modul dengan format "## Nama Kelompok" dan "- Item".
+ * Parse modul "## Nama Kelompok" dan "- Item"; judul dan item kosong dilewati.
  *
  * @param string $text Isi textarea modul.
  * @return array[] Array kelompok: title => items.
@@ -64,11 +67,19 @@ function fresh_parse_groups( $text ) {
 
 	foreach ( fresh_parse_lines( $text ) as $line ) {
 		if ( 0 === strpos( $line, '##' ) ) {
-			$current = trim( ltrim( $line, '#' ) );
-			$groups[ $current ] = array();
+			$title = trim( ltrim( $line, '#' ) );
+			if ( '' !== $title ) {
+				$current            = $title;
+				$groups[ $current ] = array();
+			}
 			continue;
 		}
+
 		$item = preg_replace( '/^-\s*/', '', $line );
+		if ( '' === $item ) {
+			continue;
+		}
+
 		if ( ! isset( $groups[ $current ] ) ) {
 			$groups[ $current ] = array();
 		}
@@ -79,10 +90,10 @@ function fresh_parse_groups( $text ) {
 }
 
 /**
- * Parse jadwal dengan format "Tanggal | Tempat | Kota".
+ * Parse jadwal "Tanggal | Tempat | Kota"; setiap baris jadi array tiga kolom.
  *
  * @param string $text Isi textarea jadwal.
- * @return array[] Setiap baris jadi array tiga kolom.
+ * @return array[]
  */
 function fresh_parse_jadwal( $text ) {
 	$rows = array();
@@ -100,63 +111,10 @@ function fresh_parse_jadwal( $text ) {
 }
 
 /**
- * Nama bulan Indonesia agar format tanggal konsisten tanpa tergantung language pack.
- */
-function fresh_bulan_id( $short = false ) {
-	return $short
-		? array( 1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des' )
-		: array( 1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember' );
-}
-
-/**
- * Format tanggal Indonesia: "j F Y" atau "j M Y".
- *
- * @param int    $timestamp Unix timestamp.
- * @param string $format    'j F Y' atau 'j M Y'.
- * @return string
- */
-function fresh_date_id( $timestamp, $format = 'j F Y' ) {
-	$bulan = fresh_bulan_id( 'j M Y' === $format );
-	$day   = date_i18n( 'j', $timestamp );
-	$month = (int) date_i18n( 'n', $timestamp );
-	$year  = date_i18n( 'Y', $timestamp );
-
-	return $day . ' ' . $bulan[ $month ] . ' ' . $year;
-}
-
-/**
- * Rentang tanggal pelatihan siap tampilkan.
- *
- * @param int $post_id ID pelatihan.
- * @return string
- */
-function fresh_date_range( $post_id ) {
-	$meta  = fresh_pelatihan_meta( $post_id );
-	$start = $meta['tanggal_mulai'];
-	$end   = $meta['tanggal_akhir'];
-
-	if ( ! $start && ! $end ) {
-		return '';
-	}
-	if ( $start && ! $end ) {
-		return fresh_date_id( strtotime( $start ) );
-	}
-	if ( ! $start && $end ) {
-		return fresh_date_id( strtotime( $end ) );
-	}
-
-	$s = strtotime( $start );
-	$e = strtotime( $end );
-
-	if ( date_i18n( 'Y-m', $s ) === date_i18n( 'Y-m', $e ) ) {
-		return date_i18n( 'j', $s ) . ' - ' . fresh_date_id( $e );
-	}
-
-	return fresh_date_id( $s, 'j M Y' ) . ' - ' . fresh_date_id( $e );
-}
-
-/**
  * Daftar kota unik dari seluruh pelatihan untuk filter lokasi.
+ *
+ * Di-cache 1 jam (transient fc_lokasi_options) agar dropdown tidak memicu
+ * query semua post di setiap halaman.
  *
  * @return array
  */
@@ -167,15 +125,24 @@ function fresh_lokasi_options() {
 		return $cities;
 	}
 
+	$cached = get_transient( 'fc_lokasi_options' );
+
+	if ( is_array( $cached ) ) {
+		$cities = $cached;
+		return $cities;
+	}
+
 	$cities = array();
 	$query  = new WP_Query( array(
 		'post_type'      => 'pelatihan',
-		'posts_per_page' => 12,
+		'post_status'    => 'publish',
+		'posts_per_page' => -1,
+		'fields'         => 'ids',
 		'no_found_rows'  => true,
 	) );
 
-	foreach ( $query->posts as $post ) {
-		$city = get_post_meta( $post->ID, 'fc_lokasi', true );
+	foreach ( $query->posts as $post_id ) {
+		$city = get_post_meta( $post_id, 'fc_lokasi', true );
 		if ( $city ) {
 			$cities[ $city ] = true;
 		}
@@ -184,5 +151,33 @@ function fresh_lokasi_options() {
 	$cities = array_keys( $cities );
 	sort( $cities );
 
+	set_transient( 'fc_lokasi_options', $cities, HOUR_IN_SECONDS );
+
 	return $cities;
+}
+
+/**
+ * Hapus cache daftar lokasi saat post pelatihan disimpan.
+ *
+ * @param int $post_id ID post yang disimpan.
+ */function fresh_flush_lokasi_cache( $post_id ) {
+	if ( 'pelatihan' === get_post_type( $post_id ) ) {
+		delete_transient( 'fc_lokasi_options' );
+	}
+}
+add_action( 'save_post', 'fresh_flush_lokasi_cache' );
+
+/**
+ * Hidden input time-trap anti-bot untuk form pendaftaran.
+ *
+ * Field bernama fc_ts berisi timestamp yang ditandatangani HMAC. Server
+ * menolak submit tanpa tanda tangan valid atau umur di luar 3-86400 detik.
+ *
+ * @return string Markup input hidden.
+ */
+function fresh_time_trap_field() {
+	$timestamp = (string) time();
+	$signature = hash_hmac( 'sha256', $timestamp, wp_salt( 'nonce' ) );
+
+	return '<input type="hidden" name="fc_ts" value="' . esc_attr( $timestamp . '|' . $signature ) . '">';
 }

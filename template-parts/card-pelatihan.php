@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $meta     = fresh_pelatihan_meta();
 $terms    = get_the_terms( get_the_ID(), 'fc_kategori' );
 $kategori = ( $terms && ! is_wp_error( $terms ) ) ? $terms[0]->name : '';
-$tanggal  = fresh_date_range( get_the_ID() );
+$tanggal  = fresh_date_range( $meta );
 ?>
 <article class="fc-card">
 	<a class="fc-card__thumb" href="<?php the_permalink(); ?>">

@@ -10,6 +10,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Potong string maksimal $max karakter (aman multibyte).
+ *
+ * @param string $value Nilai yang sudah bersih.
+ * @param int    $max   Batas maksimum karakter.
+ * @return string
+ */
+function fresh_truncate_chars( $value, $max ) {
+	return function_exists( 'mb_substr' )
+		? mb_substr( $value, 0, $max, 'UTF-8' )
+		: substr( $value, 0, $max );
+}
+
+/**
  * Bersihkan dan validasi filter dari request.
  *
  * @return array
@@ -19,85 +32,22 @@ function fresh_read_filters() {
 	$urut_allowed      = array( 'terbaru', 'tanggal', 'nama' );
 	$sertifikasi_allow = array( '', '0', '1' );
 
-	$metode      = isset( $_POST['metode'] ) ? sanitize_text_field( wp_unslash( $_POST['metode'] ) ) : '';
-	$urut        = isset( $_POST['urutkan'] ) ? sanitize_key( wp_unslash( $_POST['urutkan'] ) ) : 'terbaru';
-	$sertifikasi = isset( $_POST['sertifikasi'] ) ? sanitize_key( wp_unslash( $_POST['sertifikasi'] ) ) : '';
+	$metode      = isset( $_POST['metode'] ) && is_string( $_POST['metode'] ) ? sanitize_text_field( wp_unslash( $_POST['metode'] ) ) : '';
+	$urut        = isset( $_POST['urutkan'] ) && is_string( $_POST['urutkan'] ) ? sanitize_key( wp_unslash( $_POST['urutkan'] ) ) : 'terbaru';
+	$sertifikasi = isset( $_POST['sertifikasi'] ) && is_string( $_POST['sertifikasi'] ) ? sanitize_key( wp_unslash( $_POST['sertifikasi'] ) ) : '';
+	$search      = isset( $_POST['fc_q'] ) && is_string( $_POST['fc_q'] ) ? sanitize_text_field( wp_unslash( $_POST['fc_q'] ) ) : '';
+	$lokasi      = isset( $_POST['lokasi'] ) && is_string( $_POST['lokasi'] ) ? sanitize_text_field( wp_unslash( $_POST['lokasi'] ) ) : '';
 
 	return array(
-		'search'      => isset( $_POST['s'] ) ? sanitize_text_field( wp_unslash( $_POST['s'] ) ) : '',
+		'search'      => fresh_truncate_chars( $search, 100 ),
 		'kategori'    => isset( $_POST['kategori'] ) ? absint( $_POST['kategori'] ) : 0,
 		'metode'      => in_array( $metode, $metode_allowed, true ) ? $metode : '',
 		'sertifikasi' => in_array( $sertifikasi, $sertifikasi_allow, true ) ? $sertifikasi : '',
-		'lokasi'      => isset( $_POST['lokasi'] ) ? sanitize_text_field( wp_unslash( $_POST['lokasi'] ) ) : '',
+		'lokasi'      => fresh_truncate_chars( $lokasi, 100 ),
 		'urutkan'     => in_array( $urut, $urut_allowed, true ) ? $urut : 'terbaru',
 		'page_s'      => isset( $_POST['page_s'] ) ? max( 1, min( 50, absint( $_POST['page_s'] ) ) ) : 1,
 		'page_n'      => isset( $_POST['page_n'] ) ? max( 1, min( 50, absint( $_POST['page_n'] ) ) ) : 1,
 	);
-}
-
-/**
- * Bangun argumen WP_Query dari filter.
- *
- * @param array $filters     Filter yang sudah bersih.
- * @param int   $sertifikasi 1 = sertifikasi, 0 = non sertifikasi.
- * @return array
- */
-function fresh_filter_query_args( $filters, $sertifikasi ) {
-	$args = array(
-		'post_type'      => 'pelatihan',
-		'post_status'    => 'publish',
-		'posts_per_page' => 12,
-		'paged'          => $filters['page_s'],
-		'meta_query'     => array(
-			array(
-				'key'   => 'fc_sertifikasi',
-				'value' => (string) $sertifikasi,
-			),
-		),
-	);
-
-	if ( 'tanggal' === $filters['urutkan'] ) {
-		$args['meta_key'] = 'fc_tanggal_mulai';
-		$args['orderby']  = 'meta_value date';
-		$args['order']    = 'ASC';
-	} elseif ( 'nama' === $filters['urutkan'] ) {
-		$args['orderby'] = 'title';
-		$args['order']   = 'ASC';
-	}
-
-	$meta = array();
-	if ( $filters['metode'] ) {
-		$meta[] = array(
-			'key'   => 'fc_metode',
-			'value' => $filters['metode'],
-		);
-	}
-	if ( $filters['lokasi'] ) {
-		$meta[] = array(
-			'key'     => 'fc_lokasi',
-			'value'   => $filters['lokasi'],
-			'compare' => 'LIKE',
-		);
-	}
-	if ( $meta ) {
-		$args['meta_query'] = array_merge( $args['meta_query'], $meta );
-	}
-
-	if ( $filters['kategori'] ) {
-		$args['tax_query'] = array(
-			array(
-				'taxonomy' => 'fc_kategori',
-				'field'    => 'term_id',
-				'terms'    => $filters['kategori'],
-			),
-		);
-	}
-
-	if ( $filters['search'] ) {
-		$args['s'] = $filters['search'];
-	}
-
-	return $args;
 }
 
 /**
@@ -110,8 +60,11 @@ function fresh_render_cards( $query ) {
 	$html = '';
 
 	if ( ! $query->have_posts() ) {
-		return '<div class="fc-empty"><p>' . esc_html__( 'Belum ada pelatihan yang cocok dengan filter.', 'fresh-consultant' ) . '</p>'
-			. '<button type="button" class="fc-empty__reset">' . esc_html__( 'Hapus filter', 'fresh-consultant' ) . '</button></div>';
+		ob_start();
+		get_template_part( 'template-parts/empty-state', null, array(
+			'reset' => true,
+		) );
+		return ob_get_clean();
 	}
 
 	while ( $query->have_posts() ) {
@@ -126,29 +79,107 @@ function fresh_render_cards( $query ) {
 }
 
 /**
+ * Catat kunci cache agar bisa dihapus saat ada pelatihan berubah.
+ *
+ * Daftar dibatasi 100 kunci. Bila daftar penuh dan kunci belum tercatat,
+ * kunci diabaikan: transient tidak ditulis dan respons dihitung live
+ * sampai flush berikutnya, sehingga daftar selalu bisa dihapus habis.
+ *
+ * @param string $cache_key Kunci transient.
+ * @return bool True bila kunci tercatat dan transient boleh ditulis.
+ */
+function fresh_filter_cache_track( $cache_key ) {
+	$keys = get_option( 'fc_filter_cache_keys', array() );
+	$keys = is_array( $keys ) ? $keys : array();
+
+	if ( count( $keys ) >= 100 && ! in_array( $cache_key, $keys, true ) ) {
+		return false;
+	}
+
+	$keys[] = $cache_key;
+	$keys   = array_values( array_unique( $keys ) );
+
+	update_option( 'fc_filter_cache_keys', $keys );
+
+	return true;
+}
+
+/**
+ * Hapus semua cache respons filter.
+ */
+function fresh_filter_cache_flush() {
+	$keys = get_option( 'fc_filter_cache_keys', array() );
+
+	if ( is_array( $keys ) ) {
+		foreach ( $keys as $cache_key ) {
+			delete_transient( $cache_key );
+		}
+	}
+
+	delete_option( 'fc_filter_cache_keys' );
+}
+add_action( 'save_post_pelatihan', 'fresh_filter_cache_flush' );
+
+/**
+ * Susun respons filter: html + page map per bagian.
+ *
+ * @param array $filters Filter yang sudah bersih.
+ * @return array
+ */
+function fresh_filter_response( $filters ) {
+	$page_map = array( 's' => $filters['page_s'], 'n' => $filters['page_n'] );
+	$response = array( 'sertifikasi' => $filters['sertifikasi'] );
+
+	foreach ( array( 's', 'n' ) as $key ) {
+		$hidden = ( 's' === $key && '0' === $filters['sertifikasi'] )
+			|| ( 'n' === $key && '1' === $filters['sertifikasi'] );
+
+		$response[ 'page_' . $key ] = $page_map[ $key ];
+
+		if ( $hidden ) {
+			$response[ 'html_' . $key ]  = '';
+			$response[ 'pages_' . $key ] = 0;
+			continue;
+		}
+
+		$query = new WP_Query( fresh_filter_query_args( $filters, 's' === $key ? 1 : 0, $key ) );
+
+		$response[ 'html_' . $key ]  = fresh_render_cards( $query );
+		$response[ 'pages_' . $key ] = (int) $query->max_num_pages;
+	}
+
+	return $response;
+}
+
+/**
  * Endpoint AJAX filter pelatihan (tamu maupun login).
  */
 function fresh_ajax_filter_pelatihan() {
-	if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['nonce'] ), 'fc_ajax' ) ) {
+	// Throttle per IP sebelum proses: 30 permintaan per 60 detik.
+	$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( $_SERVER['REMOTE_ADDR'] ) : '';
+
+	if ( function_exists( 'fresh_rate_allowed' ) && ! fresh_rate_allowed( 'filter', $ip, 30, 60 ) ) {
+		wp_send_json_error( array( 'message' => __( 'Terlalu banyak permintaan. Tunggu sebentar.', 'fresh-consultant' ) ), 429 );
+	}
+
+	$nonce = isset( $_POST['nonce'] ) && is_string( $_POST['nonce'] ) ? sanitize_key( wp_unslash( $_POST['nonce'] ) ) : '';
+
+	if ( ! $nonce || ! wp_verify_nonce( $nonce, 'fc_ajax' ) ) {
 		wp_send_json_error( array( 'message' => __( 'Sesi kedaluwarsa. Muat ulang halaman.', 'fresh-consultant' ) ), 403 );
 	}
 
-	$filters = fresh_read_filters();
+	$filters   = fresh_read_filters();
+	$cache_key = 'fc_filter_' . md5( serialize( $filters ) );
+	$cached    = get_transient( $cache_key );
 
-	$queries = array(
-		's' => new WP_Query( fresh_filter_query_args( $filters, 1 ) ),
-		'n' => new WP_Query( fresh_filter_query_args( $filters, 0 ) ),
-	);
+	if ( is_array( $cached ) ) {
+		wp_send_json_success( $cached );
+	}
 
-	$page_map = array( 's' => $filters['page_s'], 'n' => $filters['page_n'] );
-	$response = array(
-		'sertifikasi' => $filters['sertifikasi'],
-	);
+	$response = fresh_filter_response( $filters );
 
-	foreach ( $queries as $key => $query ) {
-		$response[ 'html_' . $key ]  = fresh_render_cards( $query );
-		$response[ 'pages_' . $key ] = (int) $query->max_num_pages;
-		$response[ 'page_' . $key ]  = $page_map[ $key ];
+	if ( fresh_filter_cache_track( $cache_key ) ) {
+		set_transient( $cache_key, $response, 5 * MINUTE_IN_SECONDS );
 	}
 
 	wp_send_json_success( $response );

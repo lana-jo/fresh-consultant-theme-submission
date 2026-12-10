@@ -67,3 +67,75 @@ function fresh_menu_fallback() {
 	echo '<li><a href="' . esc_url( home_url( '/kontak' ) ) . '">' . esc_html__( 'Kontak', 'fresh-consultant' ) . '</a></li>';
 	echo '</ul>';
 }
+
+/**
+ * Daftarkan query var halaman section katalog non sertifikasi.
+ *
+ * @param array $vars Query vars publik.
+ * @return array
+ */
+function fresh_register_query_vars( $vars ) {
+	$vars[] = 'paged_n';
+	return $vars;
+}
+add_filter( 'query_vars', 'fresh_register_query_vars' );
+
+/**
+ * Pagination artikel blog dan hasil pencarian.
+ *
+ * Markup manual dari paginate_links() dengan class .fc-page supaya konsisten
+ * dengan pagination katalog di inc/render.php.
+ */
+function fresh_post_pagination() {
+	global $wp_query;
+
+	$total   = (int) $wp_query->max_num_pages;
+	$current = max( 1, (int) get_query_var( 'paged' ) );
+
+	if ( $total < 2 ) {
+		return;
+	}
+
+	$links = paginate_links( array(
+		'total'     => $total,
+		'current'   => $current,
+		'mid_size'  => 2,
+		'type'      => 'array',
+		'prev_text' => '<span class="fc-sr-only">' . esc_html__( 'Halaman sebelumnya', 'fresh-consultant' ) . '</span><span aria-hidden="true">' . esc_html( '‹' ) . '</span>',
+		'next_text' => '<span class="fc-sr-only">' . esc_html__( 'Halaman berikutnya', 'fresh-consultant' ) . '</span><span aria-hidden="true">' . esc_html( '›' ) . '</span>',
+	) );
+
+	if ( empty( $links ) ) {
+		return;
+	}
+
+	echo '<nav class="fc-pagination" aria-label="' . esc_attr__( 'Navigasi halaman', 'fresh-consultant' ) . '">';
+
+	foreach ( $links as $link ) {
+		if ( false === strpos( $link, 'class=' ) ) {
+			// Titik-titik pemisah halaman: paginate_links() mengembalikannya tanpa elemen.
+			echo '<span class="fc-page fc-page--dots" aria-hidden="true">&hellip;</span>';
+			continue;
+		}
+
+		if ( false !== strpos( $link, 'page-numbers dots' ) ) {
+			$class = 'fc-page fc-page--dots';
+		} elseif ( false !== strpos( $link, 'page-numbers current' ) ) {
+			$class = 'fc-page is-active';
+		} else {
+			$class = 'fc-page';
+		}
+
+		// Output paginate_links() sudah di-escape oleh WordPress core.
+		$html = preg_replace( '/class="[^"]*page-numbers[^"]*"/', 'class="' . $class . '"', $link );
+
+		// WP 4.9+ sudah mengirim aria-current="page" untuk halaman aktif; tambahkan bila belum ada.
+		if ( 'fc-page is-active' === $class && false === strpos( $html, 'aria-current' ) ) {
+			$html = preg_replace( '/<span /', '<span aria-current="page" ', $html, 1 );
+		}
+
+		echo $html;
+	}
+
+	echo '</nav>';
+}

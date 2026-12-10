@@ -16,6 +16,8 @@ $kategori_terms = get_terms( array(
 if ( is_wp_error( $kategori_terms ) ) {
 	$kategori_terms = array();
 }
+
+$search_value = isset( $_GET['fc_q'] ) && is_string( $_GET['fc_q'] ) ? sanitize_text_field( wp_unslash( $_GET['fc_q'] ) ) : '';
 ?>
 <div class="fc-filterbar">
 	<div class="fc-container">
@@ -24,9 +26,9 @@ if ( is_wp_error( $kategori_terms ) ) {
 				<div class="fc-filterbar__search">
 					<span class="fc-filterbar__search-icon"><?php echo fresh_icon( 'search' ); ?></span>
 					<label class="fc-sr-only" for="fc-filter-search"><?php esc_html_e( 'Kata kunci', 'fresh-consultant' ); ?></label>
-					<input type="search" id="fc-filter-search" name="s"
+					<input type="search" id="fc-filter-search" name="fc_q"
 						placeholder="<?php esc_attr_e( 'Cari pelatihan atau kompetensi...', 'fresh-consultant' ); ?>"
-						value="<?php echo esc_attr( get_search_query( false ) ); ?>">
+						value="<?php echo esc_attr( $search_value ); ?>">
 				</div>
 				<button type="submit" class="fc-btn fc-btn--primary"><?php esc_html_e( 'Cari Pelatihan', 'fresh-consultant' ); ?></button>
 			</div>

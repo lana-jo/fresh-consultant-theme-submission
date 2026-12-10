@@ -125,6 +125,20 @@ function fresh_metabox_render( $post ) {
 }
 
 /**
+ * Validasi tanggal kalender dalam format Y-m-d.
+ *
+ * @param string $value Nilai tanggal.
+ * @return bool
+ */
+function fresh_is_valid_date( $value ) {
+	if ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m ) ) {
+		return false;
+	}
+
+	return checkdate( (int) $m[2], (int) $m[3], (int) $m[1] );
+}
+
+/**
  * Simpan meta pelatihan dengan validasi nonce dan kapabilitas.
  *
  * @param int $post_id ID post.
@@ -144,7 +158,7 @@ function fresh_save_metabox( $post_id ) {
 	foreach ( fresh_metabox_fields() as $key => $field ) {
 		if ( ! isset( $_POST[ $key ] ) ) {
 			if ( 'checkbox' === $field['type'] ) {
-				delete_post_meta( $post_id, $key );
+				update_post_meta( $post_id, $key, '0' );
 			}
 			continue;
 		}
@@ -155,7 +169,12 @@ function fresh_save_metabox( $post_id ) {
 			$value = sanitize_textarea_field( $raw );
 		} elseif ( 'date' === $field['type'] ) {
 			$value = sanitize_text_field( $raw );
-			if ( $value && ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $value ) ) {
+			if ( '' !== $value && ! fresh_is_valid_date( $value ) ) {
+				continue;
+			}
+		} elseif ( 'select' === $field['type'] ) {
+			$value = sanitize_text_field( $raw );
+			if ( ! in_array( $value, $field['options'], true ) ) {
 				continue;
 			}
 		} else {
