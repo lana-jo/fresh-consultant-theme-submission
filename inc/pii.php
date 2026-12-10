@@ -44,7 +44,13 @@ function fresh_encrypt_pii( $plain ) {
 	}
 
 	if ( ! function_exists( 'sodium_crypto_secretbox' ) ) {
-		error_log( '[fresh-consultant] Ekstensi sodium tidak tersedia, PII tidak disimpan.' );
+		static $warned = false;
+
+		if ( ! $warned ) {
+			$warned = true;
+			error_log( '[fresh-consultant] Ekstensi sodium tidak tersedia: email dan no HP pendaftaran ini tidak ikut tersimpan. Aktifkan ekstensi sodium di PHP agar PII terenkripsi.' );
+		}
+
 		return '';
 	}
 
