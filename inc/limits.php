@@ -1,6 +1,6 @@
 <?php
 /**
- * Anti-automation: rate limit, kunci dedupe atomik, time-trap, dan pembersihan.
+ * Anti-automation: rate limit atomik, kunci dedupe, time-trap, dan pembersihan.
  *
  * @package fresh-consultant
  */
@@ -30,118 +30,117 @@ function fresh_seconds_since( $stamp ) {
 }
 
 /**
- * Hitung pemakaian counter dalam jendela berjalan tanpa menambah.
+ * Naikkan counter jendela secara atomik lalu cek batas.
  *
- * @param string $key    Nama opsi counter.
- * @param int    $window Panjang jendela dalam detik.
- * @return int
+ * Satu INSERT ... ON DUPLICATE KEY UPDATE menaikkan hitungan di level database
+ * (row lock), sehingga request paralel tidak saling menimpa seperti pada
+ * pola read-modify-write. Hitungan dibaca ulang lewat SELECT; query gagal
+ * ditolak (fail-closed).
+ *
+ * @param string $scope    Ruang nama limiter (mis. 'ip', 'em', 'cd', 'filter').
+ * @param string $identity Identitas unik dalam scope (IP atau email).
+ * @param int    $max      Batas maksimum dalam satu jendela.
+ * @param int    $window   Panjang jendela dalam detik.
+ * @return bool true bila hitungan masih dalam batas.
  */
-function fresh_limit_count( $key, $window ) {
-	$state = get_option( $key );
+function fresh_rate_allowed( $scope, $identity, $max, $window ) {
+	global $wpdb;
 
-	if ( ! is_array( $state ) || ! isset( $state['c'], $state['t'] ) ) {
-		return 0;
-	}
+	$window = max( 1, (int) $window );
+	$bucket = (int) floor( time() / $window );
+	$name   = 'fc_rl_' . $scope . '_' . md5( (string) $identity ) . '_' . $window . '_' . $bucket;
 
-	if ( fresh_seconds_since( $state['t'] ) >= $window ) {
-		return 0;
-	}
+	$wpdb->query( $wpdb->prepare(
+		"INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, '1', 'off')"
+		. ' ON DUPLICATE KEY UPDATE option_value = CAST(option_value AS UNSIGNED) + 1',
+		$name
+	) );
 
-	return (int) $state['c'];
-}
+	$count = (int) $wpdb->get_var( $wpdb->prepare(
+		"SELECT option_value FROM {$wpdb->options} WHERE option_name = %s",
+		$name
+	) );
 
-/**
- * Naikkan counter secara atomik.
- *
- * add_option() memakai INSERT IGNORE sehingga aman untuk request bersamaan.
- * Nilai disimpan sebagai array: c (hitungan) dan t (awal jendela). Bila
- * jendela sudah lewat, counter direset ke 1 (lazy expire).
- *
- * @param string $key    Nama opsi counter.
- * @param int    $window Panjang jendela dalam detik.
- * @return int Hitungan setelah ditambah.
- */
-function fresh_limit_bump( $key, $window ) {
-	$now = gmdate( 'YmdHis' );
-
-	if ( add_option( $key, array( 'c' => 1, 't' => $now ), '', 'no' ) ) {
-		return 1;
-	}
-
-	$state = get_option( $key );
-
-	if ( ! is_array( $state ) || ! isset( $state['c'], $state['t'] ) || fresh_seconds_since( $state['t'] ) >= $window ) {
-		update_option( $key, array( 'c' => 1, 't' => $now ) );
-		return 1;
-	}
-
-	$count = (int) $state['c'] + 1;
-	update_option( $key, array( 'c' => $count, 't' => $state['t'] ) );
-
-	return $count;
+	return $count > 0 && $count <= (int) $max;
 }
 
 /**
  * Klaim kunci dedupe atomik sebelum insert.
  *
- * Nilai kunci: gmdate( 'YmdHis' ) saat proses berjalan, lalu
+ * Klaim pertama memakai INSERT IGNORE (option_name unik), jadi hanya satu
+ * request paralel yang menang. Kunci basi diambil alih lewat UPDATE
+ * bersyarat (compare-and-swap), bukan read-modify-write.
+ *
+ * Nilai kunci: gmdate( 'YmdHis' ) saat klaim, lalu
  * gmdate( 'YmdHis' ) . '|' . referensi setelah pendaftaran tersimpan.
  *
  * @param string $dup_key Nama opsi kunci dedupe.
  * @return string 'duplikat' bila harus diblok, 'baru' bila boleh lanjut insert.
  */
 function fresh_dup_claim( $dup_key ) {
+	global $wpdb;
+
 	$now = gmdate( 'YmdHis' );
 
-	if ( add_option( $dup_key, $now, '', 'no' ) ) {
+	$wpdb->query( $wpdb->prepare(
+		"INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'off')",
+		$dup_key,
+		$now
+	) );
+
+	if ( 1 === (int) $wpdb->rows_affected ) {
 		return 'baru';
 	}
 
-	$value = (string) get_option( $dup_key, '' );
-	$stamp = $value;
+	$value = (string) $wpdb->get_var( $wpdb->prepare(
+		"SELECT option_value FROM {$wpdb->options} WHERE option_name = %s",
+		$dup_key
+	) );
+
 	$done  = false !== strpos( $value, '|' );
-
-	if ( $done ) {
-		list( $stamp ) = explode( '|', $value, 2 );
-	}
-
-	$age = fresh_seconds_since( $stamp );
+	$stamp = $done ? strtok( $value, '|' ) : $value;
+	$age   = fresh_seconds_since( $stamp );
 
 	// Pendaftaran selesai: dedupe berlaku 24 jam. Kunci menggantung: 10 menit.
-	if ( $done ? $age < DAY_IN_SECONDS : $age < 10 * MINUTE_IN_SECONDS ) {
+	$expired = $done ? $age >= DAY_IN_SECONDS : $age >= 10 * MINUTE_IN_SECONDS;
+
+	if ( ! $expired ) {
 		return 'duplikat';
 	}
 
 	// Kunci basi (proses mati) atau jendela dedupe sudah lewat: ambil alih.
-	update_option( $dup_key, $now );
+	$wpdb->query( $wpdb->prepare(
+		"UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s",
+		$now,
+		$dup_key,
+		$value
+	) );
 
-	return 'baru';
+	return 1 === (int) $wpdb->rows_affected ? 'baru' : 'duplikat';
 }
 
 /**
- * Verifikasi hidden field time-trap fc_ts.
+ * Umur hidden field time-trap fc_ts dalam detik.
  *
- * Tanda tangan HMAC harus cocok dengan wp_salt( 'nonce' ) dan umur formulir
- * antara 3 detik (anti submit instan) dan 24 jam (sesi form).
+ * Tanda tangan HMAC harus cocok dengan wp_salt( 'nonce' ); field tidak valid
+ * atau tanda tangan salah mengembalikan PHP_INT_MAX.
  *
- * @return bool
+ * @return int
  */
-function fresh_verify_time_trap() {
+function fresh_time_trap_age() {
 	$raw = isset( $_POST['fc_ts'] ) && is_string( $_POST['fc_ts'] ) ? wp_unslash( $_POST['fc_ts'] ) : '';
 
 	if ( ! preg_match( '/^([0-9]{1,12})\|([a-f0-9]{64})$/i', $raw, $match ) ) {
-		return false;
+		return PHP_INT_MAX;
 	}
 
 	$expected = hash_hmac( 'sha256', $match[1], wp_salt( 'nonce' ) );
 
 	if ( ! hash_equals( $expected, strtolower( $match[2] ) ) ) {
-		return false;
+		return PHP_INT_MAX;
 	}
 
-	$age = time() - (int) $match[1];
-
-	return $age >= 3 && $age <= DAY_IN_SECONDS;
+	return time() - (int) $match[1];
 }
 
 /**
@@ -156,28 +155,31 @@ add_action( 'after_switch_theme', 'fresh_schedule_submit_cleanup' );
 add_action( 'admin_init', 'fresh_schedule_submit_cleanup' );
 
 /**
- * Hapus opsi fc_dup_* dan fc_rl_* yang jendelanya sudah lewat.
+ * Hapus opsi fc_rl_* dan fc_dup_* yang jendelanya sudah lewat.
  */
 function fresh_submit_cleanup() {
 	global $wpdb;
 
-	$rows = $wpdb->get_results(
-		"SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE 'fc_dup%' OR option_name LIKE 'fc_rl%'"
+	$names = (array) $wpdb->get_col(
+		"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'fc\\_rl\\_%'"
 	);
 
-	foreach ( (array) $rows as $row ) {
-		$value = maybe_unserialize( $row->option_value );
-
-		if ( 0 === strpos( $row->option_name, 'fc_rl' ) ) {
-			$age = is_array( $value ) && isset( $value['t'] ) ? fresh_seconds_since( $value['t'] ) : PHP_INT_MAX;
-
-			if ( $age >= HOUR_IN_SECONDS ) {
-				delete_option( $row->option_name );
+	foreach ( $names as $name ) {
+		// Format kunci: fc_rl_<scope>_<md5>_<window>_<bucket>.
+		if ( preg_match( '/_(\d+)_(\d+)$/', $name, $match ) ) {
+			if ( time() < ( (int) $match[2] + 1 ) * (int) $match[1] ) {
+				continue; // Jendela masih berjalan.
 			}
-			continue;
 		}
+		delete_option( $name );
+	}
 
-		$stamp = is_string( $value ) ? strtok( $value, '|' ) : '';
+	$rows = (array) $wpdb->get_results(
+		"SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE 'fc\\_dup%'"
+	);
+
+	foreach ( $rows as $row ) {
+		$stamp = is_string( $row->option_value ) ? strtok( $row->option_value, '|' ) : '';
 
 		if ( fresh_seconds_since( $stamp ) >= DAY_IN_SECONDS ) {
 			delete_option( $row->option_name );
