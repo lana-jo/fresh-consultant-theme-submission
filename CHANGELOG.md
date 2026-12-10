@@ -13,7 +13,7 @@ Format mengikuti Keep a Changelog; urutan mengikuti riwayat commit.
 ### Perbaikan
 
 - Section "Non Sertifikasi" kembali tampil di beranda, arsip, dan filter AJAX (sebelumnya selalu kosong).
-- Submit pendaftaran: dedupe server-side + guard klien; jendela race paralel ekstrem masih mungkin.
+- Submit pendaftaran: dedupe atomik di level database (INSERT IGNORE di atas UNIQUE KEY opsi), teruji race paralel (4 proses paralel, tepat 1 pemenang).
 - Pagination AJAX section "Non Sertifikasi" memakai nomor halaman section-nya sendiri (sebelumnya selalu nomor halaman section "Sertifikasi").
 - Preloader tidak lagi memblokir klik maupun menunda LCP.
 - Fokus keyboard pada accordion, tabs, dan wizard diperbaiki agar tidak terpotong dan tidak hilang.

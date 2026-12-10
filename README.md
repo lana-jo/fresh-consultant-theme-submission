@@ -91,6 +91,22 @@ python3 scripts/build-css.py
 
 Runtime memuat 3 stylesheet: `fresh.min.css`, `responsive.css`, dan satu file `pages-*` sesuai halaman.
 
+### Deploy: WP-Cron
+
+Tema menjadwalkan 3 job WP-Cron:
+
+- `fresh_pii_retention` (harian): menghapus pendaftaran lebih tua dari 12 bulan.
+- `fresh_submit_cleanup` (harian): membersihkan opsi limiter dan kunci dedupe yang sudah basi.
+- `fresh_admin_notifikasi` (terjadwal 60 detik setelah tiap submit): email notifikasi admin.
+
+Bila `DISABLE_WP_CRON` aktif di `wp-config.php`, job-job ini tidak berjalan sendiri. Pasang system cron yang menjalankan event yang jatuh tempo:
+
+```bash
+* * * * * cd /path/ke/wordpress && wp cron event run --due-now >/dev/null 2>&1
+```
+
+Tanpa itu, retensi PII dan notifikasi email admin tidak jalan.
+
 ## Struktur Folder
 
 ```
