@@ -17,7 +17,7 @@ Tema mengimplementasikan 3 desain yang diberikan:
 
 ### Kebutuhan
 
-- WordPress 6.0+ (diuji sampai WP 7.2), PHP 7.4+.
+- WordPress 6.0+ (diuji sampai WP 7.1), PHP 7.4+.
 - Tanpa plugin tambahan: semua fitur (CPT, AJAX, wizard) bawaan tema.
 
 ## Setup Konten
@@ -31,7 +31,7 @@ Setelah tema aktif, muncul menu **Pelatihan** di dashboard:
 - **Excerpt**: ringkasan singkat untuk kartu katalog.
 - **Featured image**: thumbnail kartu (rasio 4:3 disarankan).
 - **Kategori Pelatihan** (taxonomy `fc_kategori`): contoh `Sertifikasi`, `Non-Sertifikasi`.
-- Meta box **Detail Pelatihan** berisi: harga, durasi, mode (Online/Offline), lokasi, jadwal, dan daftar materi (checklist).
+- Meta box **Detail Pelatihan** berisi: metode (Online/Offline/Hybrid), kota/lokasi, tanggal mulai dan selesai, centang **Termasuk Sertifikasi**, persyaratan peserta, fasilitas, training method, modul (materi yang tampil sebagai checklist), dan jadwal (tanggal | tempat | kota, satu per baris).
 
 ### Halaman Pendaftaran (wizard)
 
@@ -50,21 +50,14 @@ Buat menu di **Dashboard > Tampilan > Menu**:
 
 Assign menu ke lokasi **Primary** dan **Footer**.
 
-## Data Contoh (Development)
+## Data Contoh
 
-Skrip seed mengisi 8 pelatihan contoh (4 sertifikasi, 4 non-sertifikasi) lengkap dengan kategori, meta, dan gambar:
-
-```bash
-cd folder-wordpress
-wp eval-file wp-content/themes/fresh-consultant/dev/seed-pelatihan.php
-```
-
-Data ini hanya contoh lokal, bukan data produksi. Skrip aman dijalankan berulang (idempotent per slug).
+Repo ini tidak menyertakan skrip seed maupun data contoh. Isi data pelatihan secara manual mengikuti bagian Setup Konten di atas.
 
 ## Fitur Utama
 
 - **Filter AJAX** katalog: kategori (Sertifikasi/Non), mode (Online/Offline), dan pencarian, tanpa reload halaman.
-- **Form pendaftaran cepat** di halaman detail: validasi inline, honeypot anti-spam, rate limit 15 detik per IP, data tersimpan sebagai post `Pendaftaran` di dashboard.
+- **Form pendaftaran cepat** di halaman detail: validasi inline, honeypot anti-spam, rate limit komposit (20/jam per IP + 5/jam per email) dengan cooldown 15 detik per IP, data tersimpan sebagai post `Pendaftaran` di dashboard.
 - **Wizard 3 langkah**: kebutuhan pelatihan, data diri, konfirmasi + ringkasan; notifikasi sukses/gagal inline.
 - **Responsif**: tata letak menyesuaikan desktop, tablet, dan ponsel.
 - **Tanggal bahasa Indonesia** diformat manual (tanpa dependensi language pack).
@@ -77,9 +70,8 @@ Pengembangan tema dibantu AI (pembuatan struktur, penulisan kode, dan pengujian 
 | Bagian | Peran AI | Catatan perbaikan manual |
 | --- | --- | --- |
 | Struktur tema, CPT, meta box, template PHP | Generate awal dari spesifikasi desain | Review konvensi WP, sanitasi input, i18n |
-| CSS (8 file per area) | Generate dari mockup | Penyesuaian spacing/warna saat diverifikasi visual |
+| CSS (9 source, digabung jadi 1 file produksi) | Generate dari mockup | Penyesuaian spacing/warna saat diverifikasi visual |
 | JS katalog, form, wizard | Generate logika interaksi | Perbaikan bug di bawah |
-| Pengujian E2E (skrip Playwright) | Generate skrip | Skenario dan interpretasi hasil manual |
 
 Bug yang ditemukan saat pengujian dan diperbaiki manual:
 
@@ -87,20 +79,32 @@ Bug yang ditemukan saat pengujian dan diperbaiki manual:
 2. **Wizard tidak termuat**: `is_page_template()` tidak cocok untuk template berbasis slug; enqueuing diubah agar selalu dimuat.
 3. **Seed gambar gagal via subprocess**: diganti proses attachment in-process.
 4. **Loop dependensi skrip**: `fresh-main` mendaftar bergantung pada dirinya sendiri menyebabkan timeout; dipetakan ulang dependensinya.
-5. **Ronde audit keamanan, frontend, UI/UX, dan E2E**: validasi wizard tidak berjalan (input tanpa `required`), error server mendarat di langkah tersembunyi, parameter prefill `?pelatihan=` bentrok dengan query var CPT (diganti `fc_daftar`), data pendaftaran tersimpan sebagai post publik (diganti private), nomor referensi sekuensial (diganti token acak `FC-`), kontras teks hero di bawah ambang WCAG (ditambah scrim gelap terukur), focus ring tidak terlihat di latar gelap, dan file CSS dikonsolidasi 10 menjadi 8 dengan enqueue kondisional per halaman.
+5. **Ronde audit keamanan, frontend, UI/UX, dan E2E**: validasi wizard tidak berjalan (input tanpa `required`), error server mendarat di langkah tersembunyi, parameter prefill `?pelatihan=` bentrok dengan query var CPT (diganti `fc_daftar`), data pendaftaran tersimpan sebagai post publik (diganti private), nomor referensi sekuensial (diganti token acak `FC-`), kontras teks hero di bawah ambang WCAG (ditambah scrim gelap terukur), focus ring tidak terlihat di latar gelap, dan file CSS dikonsolidasi dengan enqueue kondisional per halaman (kini dibangun menjadi `fresh.min.css`).
+
+## Pengembangan
+
+CSS source (tokens, layout, components, loading) digabung otomatis menjadi `assets/css/fresh.min.css`. Setelah mengedit CSS source, jalankan:
+
+```bash
+python3 scripts/build-css.py
+```
+
+Runtime memuat 3 stylesheet: `fresh.min.css`, `responsive.css`, dan satu file `pages-*` sesuai halaman.
 
 ## Struktur Folder
 
 ```
 fresh-consultant/
-├── style.css                  # Meta tema + design token
+├── style.css                  # Meta tema
 ├── functions.php              # Bootstrap + enqueue
+├── scripts/
+│   └── build-css.py           # Build CSS produksi
 ├── inc/
 │   ├── setup.php              # Theme supports, menu, ukuran gambar
 │   ├── icons.php              # Set ikon SVG inline
 │   ├── cpt.php                # CPT pelatihan + pendaftaran, taxonomy
 │   ├── metabox.php            # Meta box detail pelatihan
-│   ├── helpers.php            # Helper format tanggal, harga, dsb
+│   ├── helpers.php            # Helper meta pelatihan, format tanggal, lokasi
 │   ├── render.php             # Render kartu, badge, dsb
 │   ├── ajax.php               # Endpoint filter katalog
 │   └── registration.php       # Endpoint submit pendaftaran
@@ -110,7 +114,17 @@ fresh-consultant/
 │   ├── checklist.php          # Checklist materi
 │   ├── form-daftar.php        # Form pendaftaran sidebar
 │   └── wizard-form.php        # Form wizard 3 langkah
-├── assets/css/                # 8 file CSS per area
+├── assets/css/
+│   ├── tokens.css             # Design token (layer fc-base)
+│   ├── layout.css             # Layout dasar (layer fc-base)
+│   ├── components.css         # Komponen (layer fc-base)
+│   ├── loading.css            # Preloader (layer fc-base)
+│   ├── responsive.css         # Media query, tanpa layer
+│   ├── pages-home.css         # Beranda, arsip pelatihan, 404
+│   ├── pages-detail.css       # Detail pelatihan
+│   ├── pages-wizard.css       # Wizard pendaftaran
+│   ├── pages-blog.css         # Indeks, pencarian, arsip artikel
+│   └── fresh.min.css          # Hasil build, jangan edit manual
 ├── assets/js/                 # main, catalog, form, wizard
 ├── assets/img/                # Gambar hero + thumbnail
 ├── front-page.php             # Katalog (beranda)
